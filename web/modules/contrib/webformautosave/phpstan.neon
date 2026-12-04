@@ -1,0 +1,19 @@
+# Based on the default configuration in GitLab Templates (assets/phpstan.neon).
+parameters:
+    level: 0
+    fileExtensions:
+        - php
+        - module
+        - inc
+        - install
+        - theme
+        - profile
+    reportUnmatchedIgnoredErrors: false
+    ignoreErrors:
+        # new static() is a best practice in Drupal, so we cannot fix that.
+        - "#^Unsafe usage of new static#"
+        # Drupal 10 does not have the hook attributes, and the PHPUnit version
+        # it uses does not have the test attributes. PHP ignores them there.
+        -
+            identifier: attribute.notFound
+            message: '#^Attribute class (Drupal\\Core\\Hook\\Attribute\\|PHPUnit\\Framework\\Attributes\\)\w+ does not exist\.$#'

@@ -1,0 +1,11 @@
+name: Entity Print Test
+type: module
+package: Testing
+hidden: true
+dependencies:
+  - entity_print:entity_print
+
+# Information added by Drupal.org packaging script on 2026-11-11
+version: '8.x-2.20'
+project: 'entity_print'
+datestamp: 1794404171

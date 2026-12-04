@@ -1,0 +1,11 @@
+type: module
+name: 'Webform Autosave Test'
+description: 'Support module for Webform Autosave tests.'
+package: Testing
+dependencies:
+  - webformautosave:webformautosave
+
+# Information added by Drupal.org packaging script on 2026-11-24
+version: '2.1.0'
+project: 'webformautosave'
+datestamp: 1795554228

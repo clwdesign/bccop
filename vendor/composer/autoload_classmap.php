@@ -238,4 +238,5 @@ return array(
     'phpQueryPlugin_WebBrowser' => $vendorDir . '/rubobaquero/phpquery/phpQuery/phpQuery/plugins/WebBrowser.php',
     'phpQueryPlugin_example' => $vendorDir . '/rubobaquero/phpquery/phpQuery/phpQuery/plugins/example.php',
     'phpQueryPlugins' => $vendorDir . '/rubobaquero/phpquery/phpQuery/phpQuery.php',
+    '©' => $vendorDir . '/symfony/cache/Traits/ValueWrapper.php',
 );

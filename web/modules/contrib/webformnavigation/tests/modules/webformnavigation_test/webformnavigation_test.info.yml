@@ -1,0 +1,11 @@
+type: module
+name: 'Webform Navigation Test'
+description: 'Support module for Webform Navigation tests.'
+package: Testing
+dependencies:
+  - webformnavigation:webformnavigation
+
+# Information added by Drupal.org packaging script on 2026-11-24
+version: '2.1.0'
+project: 'webformnavigation'
+datestamp: 1795554187

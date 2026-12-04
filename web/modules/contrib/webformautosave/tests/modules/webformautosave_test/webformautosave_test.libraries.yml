@@ -1,0 +1,3 @@
+count_listeners:
+  js:
+    js/webformautosave_test.js: {}

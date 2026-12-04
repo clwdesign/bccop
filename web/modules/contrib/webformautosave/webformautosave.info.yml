@@ -1,0 +1,13 @@
+type: module
+name: 'Webform Autosave'
+description: 'This module allows for an auto-saving and optimistic locking on webform submissions.'
+package: Webform
+core_version_requirement: ^10.3 || ^11
+dependencies:
+  - webform:webform
+  - webform:webform_submission_log
+
+# Information added by Drupal.org packaging script on 2026-11-24
+version: '2.1.0'
+project: 'webformautosave'
+datestamp: 1795554228

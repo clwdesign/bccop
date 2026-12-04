@@ -1,0 +1,5 @@
+enabled: false
+send_mail_to_dashboard: false
+send_mail_to_default_mail: false
+log_retention_period: ''
+default_mail_address: ''

@@ -87,6 +87,13 @@ abstract class AbstractRunAction extends \Civi\Api4\Generic\AbstractAction {
   private $_afform;
 
   /**
+   * Directive filters of the display instance this request belongs to.
+   *
+   * @var array|null
+   */
+  private ?array $_instanceFilters = NULL;
+
+  /**
    * @var array
    */
   private $tasks;
@@ -145,6 +152,23 @@ abstract class AbstractRunAction extends \Civi\Api4\Generic\AbstractAction {
     }
 
     $this->processResult($result);
+  }
+
+  /**
+   * Apply database query timeout if configured.
+   *
+   * @return \CRM_Utils_AutoClean|null
+   */
+  protected function applyTimeout(): ?\CRM_Utils_AutoClean {
+    // Resolve the effective query timeout:
+    // - Per-search `timeout` field takes precedence (NULL means "not set, use site default").
+    // - Fall back to the site-wide `search_kit_timeout` setting.
+    // - A value of 0 from either source means "no timeout".
+    $timeout = $this->savedSearch['timeout'] ?? NULL;
+    if ($timeout === NULL) {
+      $timeout = (int) \Civi::settings()->get('search_kit_timeout');
+    }
+    return ($timeout > 0) ? \CRM_Utils_AutoClean::swapMaxExecutionTime($timeout) : NULL;
   }
 
   abstract protected function processResult(\Civi\Api4\Result\SearchDisplayRunResult $result);
@@ -709,7 +733,7 @@ abstract class AbstractRunAction extends \Civi\Api4\Generic\AbstractAction {
    * @throws \CRM_Core_Exception
    */
   protected function formatLink(array $link, array $data, bool $allowMultiple = FALSE, ?string $text = NULL, ?int $index = NULL): ?array {
-    $useApi = (!empty($link['entity']) && !empty($link['action']));
+    $useApi = (!empty($link['entity']) && !empty($link['action']) && empty($link['task']));
     // When rendering multiple links, gather multivalued token values
     if (isset($index)) {
       foreach ($data as $key => $value) {
@@ -1474,7 +1498,7 @@ abstract class AbstractRunAction extends \Civi\Api4\Generic\AbstractAction {
       case 'Date':
       case 'Timestamp':
         if ($format) {
-          $dateFormat = \Civi::settings()->get($format);
+          $dateFormat = str_starts_with($format, 'dateformat') ? \Civi::settings()->get($format) : $format;
         }
         $formatted = \CRM_Utils_Date::customFormat($rawValue, $dateFormat ?? NULL);
     }
@@ -1584,6 +1608,13 @@ abstract class AbstractRunAction extends \Civi\Api4\Generic\AbstractAction {
       }
       $orderBy[$item[0]] = $item[1];
     }
+    // Displays form a new section wherever the section_group_by value changes, so it must
+    // always be the primary sort key - even if an interactive column-header sort
+    // was requested, since section_group_by is deliberately not a column and never
+    // survives the column-matching filter above.
+    if (!empty($this->display['settings']['section_group_by']) && !array_key_exists($this->display['settings']['section_group_by'], $orderBy)) {
+      $orderBy = [$this->display['settings']['section_group_by'] => 'ASC'] + $orderBy;
+    }
     return $orderBy;
   }
 
@@ -1610,6 +1641,10 @@ abstract class AbstractRunAction extends \Civi\Api4\Generic\AbstractAction {
     // Add parent_field column for tree displays
     if (!empty($this->display['settings']['parent_field'])) {
       $this->addSelectExpression($this->display['settings']['parent_field']);
+    }
+    // Add section_group_by column for grouped displays
+    if (!empty($this->display['settings']['section_group_by'])) {
+      $this->addSelectExpression($this->display['settings']['section_group_by']);
     }
     // Add style conditions for the display
     foreach ($this->getCssRulesSelect($this->display['settings']['cssRules'] ?? []) as $addition) {
@@ -1762,7 +1797,7 @@ abstract class AbstractRunAction extends \Civi\Api4\Generic\AbstractAction {
                   if ($field2['entity'] === $joinEntityField['fk_entity']) {
                     $currencyEntityPrefix = substr($field2['path'], 0, strrpos($field2['path'], $field2['name']));
                     return $this->currencyFields[$select] = $currencyEntityPrefix . $controlFieldName;
-                  };
+                  }
                 }
               }
             }
@@ -1866,27 +1901,61 @@ abstract class AbstractRunAction extends \Civi\Api4\Generic\AbstractAction {
     }
     $filterKeys = [];
     // Get filters passed into search display directive from Afform markup
-    $filterAttr = $afform['searchDisplay']['filters'] ?? NULL;
-    if ($filterAttr && is_string($filterAttr) && $filterAttr[0] === '{') {
-      foreach (\CRM_Utils_JS::decode($filterAttr) as $filterKey => $filterVal) {
-        // Automatically apply filters from the markup if they have a value
-        // Only do this if there's one instance of the display on the form
-        if ($afform['searchDisplay']['count'] === 1 && $filterVal !== NULL) {
-          unset($this->filters[$filterKey]);
-          if ($this->hasValue($filterVal)) {
-            $this->applyFilter(explode(',', $filterKey), $filterVal);
-          }
+    foreach ($this->getInstanceFilters($afform['searchDisplay']) as $filterKey => $filterVal) {
+      // Automatically apply filters from the markup if they have a value
+      if ($filterVal !== NULL) {
+        unset($this->filters[$filterKey]);
+        if ($this->hasValue($filterVal)) {
+          $this->applyFilter(explode(',', $filterKey), $filterVal);
         }
-        // If it's a javascript variable it will have come back from decode() as NULL;
-        // Or if there's more than one instance of the display on the form, they might
-        // use different filters.
-        // Just whitelist it so the value passed in will be accepted.
-        else {
-          $filterKeys[] = $filterKey;
-        }
+      }
+      // If it's a javascript variable it will have come back from decode() as NULL;
+      // Just whitelist it so the value passed in will be accepted.
+      else {
+        $filterKeys[] = $filterKey;
       }
     }
     return $filterKeys;
+  }
+
+  /**
+   * Returns the directive filters of the display instance this request belongs to.
+   *
+   * With several instances on the form, the request must repeat the literal
+   * filter values of one of them.
+   *
+   * @param array $searchDisplay
+   * @return array
+   * @throws UnauthorizedException
+   */
+  private function getInstanceFilters(array $searchDisplay): array {
+    // Matched once per request: applying the literal filters removes them from $this->filters
+    return $this->_instanceFilters ??= $this->matchInstanceFilters($searchDisplay);
+  }
+
+  /**
+   * @param array $searchDisplay
+   * @return array
+   * @throws UnauthorizedException
+   */
+  private function matchInstanceFilters(array $searchDisplay): array {
+    $instances = [];
+    foreach ($searchDisplay['instanceFilters'] ?? [] as $filterAttr) {
+      $isObject = $filterAttr && is_string($filterAttr) && $filterAttr[0] === '{';
+      $instances[] = $isObject ? \CRM_Utils_JS::decode($filterAttr) : [];
+    }
+    if (count($instances) < 2) {
+      return $instances[0] ?? [];
+    }
+    foreach ($instances as $filters) {
+      foreach ($filters as $filterKey => $filterVal) {
+        if ($filterVal !== NULL && ($this->filters[$filterKey] ?? NULL) != $filterVal) {
+          continue 2;
+        }
+      }
+      return $filters;
+    }
+    throw new UnauthorizedException('Filters do not match any instance of this search display');
   }
 
   /**
@@ -1909,6 +1978,7 @@ abstract class AbstractRunAction extends \Civi\Api4\Generic\AbstractAction {
         return FALSE;
       }
       $afform['searchDisplay'] = NULL;
+      $instanceFilters = [];
       // Get all search display fieldsets (which will have an empty value for the af-fieldset attribute)
       $fieldsets = \CRM_Utils_Array::findAll($afform['layout'], ['af-fieldset' => '']);
       // As a fallback, search the entire afform in case the search display is not in a fieldset
@@ -1925,6 +1995,9 @@ abstract class AbstractRunAction extends \Civi\Api4\Generic\AbstractAction {
         );
         if (!$displays) {
           continue;
+        }
+        foreach ($displays as $instance) {
+          $instanceFilters[] = $instance['filters'] ?? NULL;
         }
         // Already found, just increment the count
         if ($afform['searchDisplay']) {
@@ -1978,6 +2051,7 @@ abstract class AbstractRunAction extends \Civi\Api4\Generic\AbstractAction {
       if (!$afform['searchDisplay']) {
         throw new UnauthorizedException('Afform does not contain search display');
       }
+      $afform['searchDisplay']['instanceFilters'] = $instanceFilters;
       $this->_afform = $afform;
     }
     return $this->_afform;

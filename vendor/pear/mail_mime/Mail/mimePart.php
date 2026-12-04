@@ -353,7 +353,7 @@ class Mail_mimePart
             for ($i = 0; $i < count($this->subparts); $i++) {
                 $encoded['body'] .= '--' . $boundary . $eol;
                 $tmp = $this->subparts[$i]->encode();
-                if (is_a($tmp, 'PEAR_Error')) {
+                if ($tmp instanceof PEAR_Error) {
                     return $tmp;
                 }
                 foreach ($tmp['headers'] as $key => $value) {
@@ -375,7 +375,7 @@ class Mail_mimePart
                 @ini_set('magic_quotes_runtime', $magic_quotes);
             }
 
-            if (is_a($body, 'PEAR_Error')) {
+            if ($body instanceof PEAR_Error) {
                 return $body;
             }
             $encoded['body'] = $body;
@@ -433,7 +433,7 @@ class Mail_mimePart
             @ini_set('magic_quotes_runtime', $magic_quotes);
         }
 
-        return is_a($res, 'PEAR_Error') ? $res : $this->headers;
+        return $res instanceof PEAR_Error ? $res : $this->headers;
     }
 
     /**
@@ -472,7 +472,7 @@ class Mail_mimePart
             for ($i = 0; $i < count($this->subparts); $i++) {
                 fwrite($fh, $f_eol . '--' . $boundary . $eol);
                 $res = $this->subparts[$i]->encodePartToFile($fh);
-                if (is_a($res, 'PEAR_Error')) {
+                if ($res instanceof PEAR_Error) {
                     return $res;
                 }
                 $f_eol = $eol;
@@ -487,7 +487,7 @@ class Mail_mimePart
             $res = $this->getEncodedDataFromFile(
                 $this->body_file, $this->encoding, $fh
             );
-            if (is_a($res, 'PEAR_Error')) {
+            if ($res instanceof PEAR_Error) {
                 return $res;
             }
         }
@@ -541,6 +541,22 @@ class Mail_mimePart
         case '8bit':
         case '7bit':
         default:
+            // RFC 5322 limits unencoded body lines to 998 characters; unlike
+            // quoted-printable/base64 (wrapped above), 7bit/8bit data passes
+            // through untouched, so wrap any line exceeding 998 characters.
+            // Note: wordwrap() only recognizes $this->eol as a line break, so
+            // match individual long lines to avoid corrupting LF-delimited
+            // data (e.g. PGP armor) when $this->eol is CRLF.
+            if (strlen($data) > 998) {
+                $result = preg_replace_callback(
+                    '/(*ANYCRLF)^[^\r\n]{999,}/m',
+                    array($this, 'wordwrapReplaceCallback'),
+                    $data
+                );
+                if ($result !== null) {
+                    return $result;
+                }
+            }
             return $data;
         }
     }
@@ -1346,6 +1362,18 @@ class Mail_mimePart
     protected static function encodeReplaceCallback($matches)
     {
         return sprintf('%%%02X', ord($matches[1]));
+    }
+
+    /**
+     * Callback function to wrap lines exceeding RFC 5322's 998-character limit
+     *
+     * @param array $matches Preg_replace's matches array
+     *
+     * @return string Wrapped line
+     */
+    protected function wordwrapReplaceCallback($matches)
+    {
+        return wordwrap($matches[0], 998, $this->eol);
     }
 
     /**

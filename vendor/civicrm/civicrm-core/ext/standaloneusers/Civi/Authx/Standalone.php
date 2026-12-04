@@ -11,7 +11,55 @@
 
 namespace Civi\Authx;
 
-class Standalone implements AuthxInterface {
+use Civi\Core\Service\AutoService;
+use Symfony\Component\EventDispatcher\EventSubscriberInterface;
+use Civi\Standalone\MFA\Base as MFABase;
+use Civi\Standalone\Event\LogoutEvent;
+
+/**
+ * @class
+ * This provides the Authx interface for Standalone.
+ *
+ * @service authx_standalone
+ */
+class Standalone extends AutoService implements AuthxInterface, EventSubscriberInterface {
+
+  /**
+   * @inheritdoc
+   */
+  public static function getSubscribedEvents(): array {
+    $events = [];
+    // Before the password check, so a Basic credential never reaches it.
+    $events['civi.authx.checkCredential'][] = ['skipBasicAuthIfMFAEnabled', CheckCredential::PRIORITY_BASIC_USER + 1];
+    // After IgnoreImprovisedFirewall (-500), so a foreign Basic header is still ignored.
+    $events['civi.authx.checkPolicy'][] = ['disallowBasicAuthIfMFAEnabled', -600];
+    return $events;
+  }
+
+  /**
+   * Leave a HTTP "Basic" credential unchecked when MFA is required.
+   *
+   * The password is never verified, so the policy check below rejects the
+   * credential without revealing whether the password was right.
+   *
+   * @param \Civi\Authx\CheckCredentialEvent $check
+   */
+  public function skipBasicAuthIfMFAEnabled(CheckCredentialEvent $check): void {
+    if ($check->credFormat === 'Basic' && MFABase::getAvailableClasses()) {
+      $check->stopPropagation();
+    }
+  }
+
+  /**
+   * Disallow HTTP "Basic" credential as `username:password` when MFA is required.
+   *
+   * @param \Civi\Authx\CheckPolicyEvent $check
+   */
+  public function disallowBasicAuthIfMFAEnabled(CheckPolicyEvent $check): void {
+    if (str_starts_with((string) $check->target->cred, 'Basic ') && MFABase::getAvailableClasses()) {
+      $check->reject("Basic credentials not supported on systems with MFA enabled.");
+    }
+  }
 
   /**
    * @inheritDoc
@@ -55,6 +103,8 @@ class Standalone implements AuthxInterface {
    * @inheritDoc
    */
   public function logoutSession() {
+    $this->dispatchLogoutEvent();
+
     global $loggedInUserId;
     $loggedInUserId = NULL;
 
@@ -75,11 +125,18 @@ class Standalone implements AuthxInterface {
    * @inheritDoc
    */
   public function logoutStateless() {
+    $this->dispatchLogoutEvent();
+
     global $loggedInUserId;
     $loggedInUserId = NULL;
 
     \CRM_Core_Session::singleton()->reset();
     $_SESSION = [];
+  }
+
+  private function dispatchLogoutEvent(): void {
+    $event = new LogoutEvent($this->getCurrentUserId());
+    \Civi::dispatcher()->dispatch('civi.standalone.logout', $event);
   }
 
   /**

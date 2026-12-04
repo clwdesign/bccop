@@ -1,0 +1,24 @@
+webform.settings.third_party.webformnavigation:
+  type: mapping
+  label: 'Webform Navigation settings'
+  mapping:
+    forward_navigation:
+      type: boolean
+      label: 'Forward Navigation'
+    prevent_next_validation:
+      type: boolean
+      label: 'Prevent validation on next page'
+    single_pass_validation:
+      type: boolean
+      label: 'Validate all pages in a single pass on final submit'
+    additional_error_message:
+      type: label
+      label: 'Additional final submit error message'
+
+webform.handler.webform_navigation:
+  type: mapping
+  label: 'Webform Navigation Handler settings'
+  mapping:
+    debug:
+      type: boolean
+      label: 'Enable debugging'

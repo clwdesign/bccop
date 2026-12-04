@@ -1,0 +1,15 @@
+services:
+  webformautosave.helper:
+    class: \Drupal\webformautosave\AutosaveHelper
+    arguments:
+      [
+        '@webform_submission_log.manager',
+        '@current_user',
+        '@entity_type.manager',
+        '@request_stack',
+      ]
+  Drupal\webformautosave\AutosaveHelper: '@webformautosave.helper'
+
+  Drupal\webformautosave\Hook\WebformautosaveHooks:
+    class: Drupal\webformautosave\Hook\WebformautosaveHooks
+    autowire: true

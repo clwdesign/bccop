@@ -1,0 +1,11 @@
+name: Mail Safety
+description: A simple and safe way to test and debug outgoing emails without having to worry that all your users will get unwanted emails.
+package: Mail
+core_version_requirement: ^9.4 || ^10 || ^11
+configure: mail_safety.settings
+type: module
+
+# Information added by Drupal.org packaging script on 2025-11-18
+version: '2.2.0'
+project: 'mail_safety'
+datestamp: 1763476217

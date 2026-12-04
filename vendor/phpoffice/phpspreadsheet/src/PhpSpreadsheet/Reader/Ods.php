@@ -31,7 +31,6 @@ use PhpOffice\PhpSpreadsheet\Style\Borders;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
 use PhpOffice\PhpSpreadsheet\Style\NumberFormat;
 use PhpOffice\PhpSpreadsheet\Style\Protection;
-use PhpOffice\PhpSpreadsheet\Worksheet\Drawing;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 use Throwable;
 use XMLReader;
@@ -40,10 +39,6 @@ use ZipArchive;
 class Ods extends BaseReader
 {
     const INITIAL_FILE = 'content.xml';
-
-    private ZipArchive $zip;
-
-    private string $filename;
 
     /**
      * Create a new Ods Reader instance.
@@ -327,8 +322,7 @@ class Ods extends BaseReader
     {
         File::assertFile($filename, self::INITIAL_FILE);
 
-        $this->zip = $zip = new ZipArchive();
-        $this->filename = $filename;
+        $zip = new ZipArchive();
         $zip->open($filename);
 
         // Meta
@@ -338,7 +332,7 @@ class Ods extends BaseReader
                 ->scan($zip->getFromName('meta.xml'))
         );
         if ($xml === false) {
-            throw new Exception("Unable to read data from {$filename}");
+            throw new Exception('Unable to read data from {$filename}');
         }
 
         /** @var array{meta?: string, office?: string, dc?: string} */
@@ -349,7 +343,11 @@ class Ods extends BaseReader
         // Styles
 
         $this->allStyles = $this->numberFormats = [];
-        $dom = $this->loadDom('styles.xml', $zip);
+        $dom = new DOMDocument('1.01', 'UTF-8');
+        $dom->loadXML(
+            $this->getSecurityScannerOrThrow()
+                ->scan($zip->getFromName('styles.xml'))
+        );
         $officeNs = (string) $dom->lookupNamespaceUri('office');
         $styleNs = (string) $dom->lookupNamespaceUri('style');
         $fontNs = (string) $dom->lookupNamespaceUri('fo');
@@ -415,7 +413,11 @@ class Ods extends BaseReader
 
         // Main Content
 
-        $dom = $this->loadDom(self::INITIAL_FILE, $zip);
+        $dom = new DOMDocument('1.01', 'UTF-8');
+        $dom->loadXML(
+            $this->getSecurityScannerOrThrow()
+                ->scan($zip->getFromName(self::INITIAL_FILE))
+        );
 
         $pageSettings->readStyleCrossReferences($dom);
 
@@ -892,8 +894,6 @@ class Ods extends BaseReader
                 }
                 // Fall through to process the cell, with per-column filter checks
             }
-            $tempSpannedRange = "$columnID$rowID";
-            $spannedRange = '';
             if ($worksheet !== null && ($cellData->hasChildNodes() || ($cellData->nextSibling !== null)) && isset($this->allStyles[$styleName])) {
                 $spannedRange = "$columnID$rowID";
                 // the following is sufficient for ods,
@@ -990,8 +990,6 @@ class Ods extends BaseReader
                 // Filter text:p elements
                 if ($item->nodeName == 'text:p') {
                     $paragraphs[] = $item;
-                } elseif ($item->nodeName === 'draw:frame' && $worksheet !== null) {
-                    $this->processDrawFrame($spannedRange ?: $tempSpannedRange, $item, $worksheet);
                 }
             }
 
@@ -1096,20 +1094,17 @@ class Ods extends BaseReader
                         $type = DataType::TYPE_NUMERIC;
                         $value = $cellData->getAttributeNS($officeNs, 'date-value');
                         $dataValue = Date::convertIsoDate($value);
-                        $format15 = Preg::isMatch('/\d\d\d\d/', $allCellDataText) ? NumberFormat::FORMAT_DATE_XLSX15_YYYY : NumberFormat::FORMAT_DATE_XLSX15;
 
                         if (Preg::isMatch('/^\d\d\d\d-\d\d-\d\d$/', $allCellDataText)) {
                             $formatting = 'yyyy-mm-dd';
-                        } elseif (Preg::isMatch('/^\d\d\d\d-\d\d-\d\d \d\d:\d\d(:\d\d)?$/', $allCellDataText)) {
-                            $formatting = NumberFormat::FORMAT_DATE_DATETIME_BETTER;
                         } elseif (Preg::isMatch('/^\d\d?-[a-zA-Z]+-\d\d\d\d$/', $allCellDataText)) {
                             $formatting = 'd-mmm-yyyy';
-                        } elseif ($dataValue != floor($dataValue) || str_contains($allCellDataText, ':')) {
-                            $formatting = $format15
+                        } elseif ($dataValue != floor($dataValue)) {
+                            $formatting = NumberFormat::FORMAT_DATE_XLSX15
                                 . ' '
                                 . NumberFormat::FORMAT_DATE_TIME4;
                         } else {
-                            $formatting = $format15;
+                            $formatting = NumberFormat::FORMAT_DATE_XLSX15;
                         }
 
                         break;
@@ -1216,61 +1211,6 @@ class Ods extends BaseReader
             StringHelper::stringIncrement($columnID);
         }
         $rowID += $rowRepeats;
-    }
-
-    private function processDrawFrame(string $spannedRange, DOMElement $item, Worksheet $worksheet): void
-    {
-        $drawName = $item->getAttribute('draw:name');
-        $svgWidth = $item->getAttribute('svg:width');
-        $svgHeight = $item->getAttribute('svg:height');
-        $styleName = $item->getAttribute('draw:style-name');
-        $drawImage = null;
-        foreach ($item->childNodes as $node) {
-            // Check if the node is a standard element tag
-            if ($node->nodeType === XML_ELEMENT_NODE && $node->nodeName === 'draw:image') {
-                /** @var DOMElement */
-                $drawImage = $node;
-
-                break;
-            }
-        }
-
-        $xlinkHref = $xlinkType = $xlinkShow = '';
-        if ($drawImage !== null) {
-            $xlinkHref = $drawImage->getAttribute('xlink:href');
-            $xlinkType = $drawImage->getAttribute('xlink:type');
-            $xlinkShow = $drawImage->getAttribute('xlink:show');
-        }
-        if (
-            $drawName !== ''
-            && Preg::isMatch('/(\d+([.]\d+)?)(cm|in)/', $svgWidth, $matchWidth)
-            && Preg::isMatch('/(\d+([.]\d+)?)(cm|in)/', $svgHeight, $matchHeight)
-            //&& $styleName === 'gr1'
-            && (str_starts_with($xlinkHref, 'Pictures/') || str_starts_with($xlinkHref, 'media/'))
-            && $xlinkType === 'simple'
-            && $xlinkShow === 'embed'
-        ) {
-            $drawing = new Drawing();
-            $drawing->setPath(
-                "zip://{$this->filename}#$xlinkHref",
-                true,
-                $this->zip,
-                false
-            );
-            $unit = [
-                'cm' => HelperDimension::ABSOLUTE_UNITS[HelperDimension::UOM_CENTIMETERS],
-                'in' => HelperDimension::ABSOLUTE_UNITS[HelperDimension::UOM_INCHES],
-            ];
-            $width = ((float) $matchWidth[1]) * $unit[$matchWidth[3]];
-            $height = ((float) $matchHeight[1]) * $unit[$matchHeight[3]];
-            if ($drawing->getPath()) {
-                $drawing->setCoordinates($spannedRange)
-                    ->setWidth((int) $width)
-                    ->setHeight((int) $height)
-                    ->setName($drawName)
-                    ->setWorksheet($worksheet);
-            }
-        }
     }
 
     private static function extractNodeName(string $key): string
@@ -1435,7 +1375,11 @@ class Ods extends BaseReader
 
     private function processSettings(ZipArchive $zip, Spreadsheet $spreadsheet): void
     {
-        $dom = $this->loadDom('settings.xml', $zip);
+        $dom = new DOMDocument('1.01', 'UTF-8');
+        $dom->loadXML(
+            $this->getSecurityScannerOrThrow()
+                ->scan($zip->getFromName('settings.xml'))
+        );
         $configNs = (string) $dom->lookupNamespaceUri('config');
         $officeNs = (string) $dom->lookupNamespaceUri('office');
         $settings = $dom->getElementsByTagNameNS($officeNs, 'settings')
@@ -1822,7 +1766,7 @@ class Ods extends BaseReader
         $temp = $tableCellProperties->getAttributeNs($fontNs, 'border');
         $diagonalIndex = Borders::DIAGONAL_NONE;
         foreach (['bottom', 'left', 'right', 'top', 'diagonal-tl-br', 'diagonal-bl-tr'] as $direction) {
-            if ($direction === 'diagonal-tl-br' || $direction === 'diagonal-bl-tr') {
+            if (str_starts_with($direction, 'diagonal')) {
                 $directionIndex = 'diagonal';
                 $temp = $tableCellProperties->getAttributeNs($styleNs, $direction);
             } else {
@@ -1850,7 +1794,7 @@ class Ods extends BaseReader
             $borders['diagonalDirection'] = $diagonalIndex;
         }
 
-        return $borders;
+        return $borders; // @phpstan-ignore-line
     }
 
     protected function processSomeNumberFormats(?DOMElement $automaticStyle0, string $numberNs, string $styleNs): void
@@ -1895,32 +1839,5 @@ class Ods extends BaseReader
         if ($colRepeats < 1 || $colIndex + $colRepeats > AddressRange::MAX_COLUMN_INT) {
             throw new Exception("Invalid number-columns-repeated $colRepeats following column index $colIndex");
         }
-    }
-
-    private function loadDom(string $file, ZipArchive $zip): DOMDocument
-    {
-        $dom = new DOMDocument('1.01', 'UTF-8');
-        $orig = false;
-
-        try {
-            $orig = libxml_use_internal_errors(true);
-            $result = $dom->loadXML(
-                $this->getSecurityScannerOrThrow()
-                    ->scan($zip->getFromName($file))
-            );
-            if ($result === false) {
-                $fatal = false;
-                foreach (libxml_get_errors() as $err) {
-                    if ($err->level === LIBXML_ERR_FATAL) {
-                        throw new Exception($err->message);
-                    }
-                }
-            }
-        } finally {
-            libxml_clear_errors();
-            libxml_use_internal_errors($orig);
-        }
-
-        return $dom;
     }
 }

@@ -17,6 +17,15 @@ use Civi\Core\Event\PreEvent;
  * @copyright CiviCRM LLC https://civicrm.org/licensing
  */
 class CRM_Report_BAO_ReportInstance extends CRM_Report_DAO_ReportInstance implements Civi\Core\HookInterface {
+  use CRM_Core_OwnershipAccessTrait;
+
+  protected static function getOwnerContactIdField(): array {
+    return ['owner_id', 'created_id'];
+  }
+
+  protected static function checkOwnerAdminPermission(?int $userID = NULL): bool {
+    return CRM_Core_Permission::check('administer private reports', $userID);
+  }
 
   /**
    * Function ought to be deprecated in favor of self::writeRecord() once the fixmes are addressed.
@@ -175,19 +184,6 @@ class CRM_Report_BAO_ReportInstance extends CRM_Report_DAO_ReportInstance implem
     $transaction->commit();
 
     return $instance;
-  }
-
-  /**
-   * Delete the instance of the Report.
-   *
-   * @param int $id
-   * @deprecated
-   * @return mixed
-   */
-  public static function del($id = NULL) {
-    CRM_Core_Error::deprecatedFunctionWarning('deleteRecord');
-    self::deleteRecord(['id' => $id]);
-    return 1;
   }
 
   /**

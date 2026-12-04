@@ -1,0 +1,28 @@
+{
+    "name": "drupal/webformnavigation",
+    "type": "drupal-module",
+    "description": "Allows for forward navigation through a multi-page webform.",
+    "license": "GPL-2.0-or-later",
+    "require": {
+        "drupal/webform": "^6.2",
+        "drupal/core": "^10.3 || ^11"
+    },
+    "minimum-stability": "dev",
+    "homepage": "https://drupal.org/project/webformnavigation",
+    "authors": [
+        {
+            "name": "Ryan McVeigh (rymcveigh)",
+            "homepage": "https://www.drupal.org/u/rymcveigh",
+            "role": "Maintainer"
+        },
+        {
+            "name": "Contributors",
+            "homepage": "https://www.drupal.org/node/3099769/committers",
+            "role": "Contributor"
+        }
+    ],
+    "support": {
+        "issues": "https://www.drupal.org/project/issues/webformnavigation",
+        "source": "https://git.drupalcode.org/project/webformnavigation"
+    }
+}

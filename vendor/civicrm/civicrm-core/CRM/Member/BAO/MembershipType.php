@@ -38,17 +38,6 @@ class CRM_Member_BAO_MembershipType extends CRM_Member_DAO_MembershipType implem
   }
 
   /**
-   * @deprecated - this bypasses hooks.
-   * @param int $id
-   * @param bool $is_active
-   * @return bool
-   */
-  public static function setIsActive($id, $is_active) {
-    CRM_Core_Error::deprecatedFunctionWarning('writeRecord');
-    return CRM_Core_DAO::setFieldValue('CRM_Member_DAO_MembershipType', $id, 'is_active', $is_active);
-  }
-
-  /**
    * Add the membership types.
    *
    * @param array $params
@@ -95,26 +84,6 @@ class CRM_Member_BAO_MembershipType extends CRM_Member_DAO_MembershipType implem
     civicrm_api3('membership', 'getfields', ['cache_clear' => 1, 'fieldname' => 'membership_type_id']);
     civicrm_api3('profile', 'getfields', ['action' => 'submit', 'cache_clear' => 1]);
     Civi::cache('metadata')->clear();
-  }
-
-  /**
-   * Delete membership Types.
-   *
-   * @param int $membershipTypeId
-   *
-   * @deprecated
-   * @throws CRM_Core_Exception
-   * @return bool
-   */
-  public static function del($membershipTypeId) {
-    CRM_Core_Error::deprecatedFunctionWarning('deleteRecord');
-    try {
-      static::deleteRecord(['id' => $membershipTypeId]);
-      return TRUE;
-    }
-    catch (CRM_Core_Exception $e) {
-      return FALSE;
-    }
   }
 
   /**
@@ -247,31 +216,6 @@ class CRM_Member_BAO_MembershipType extends CRM_Member_DAO_MembershipType implem
       $membershipTypes[$membershipType->id] = $membershipType->name;
     }
     return $membershipTypes;
-  }
-
-  /**
-   * Get membership Type Details (cached).
-   *
-   * @deprecated use getMembershipType.
-   *
-   * @param int $membershipTypeId
-   *
-   * @return array|null
-   */
-  public static function getMembershipTypeDetails($membershipTypeId) {
-    CRM_Core_Error::deprecatedFunctionWarning('getMembershipType');
-    $membershipTypeDetails = [];
-
-    $membershipType = new CRM_Member_DAO_MembershipType();
-    $membershipType->is_active = 1;
-    $membershipType->id = $membershipTypeId;
-    if ($membershipType->find(TRUE)) {
-      CRM_Core_DAO::storeValues($membershipType, $membershipTypeDetails);
-      return $membershipTypeDetails;
-    }
-    else {
-      return NULL;
-    }
   }
 
   /**
@@ -796,17 +740,20 @@ class CRM_Member_BAO_MembershipType extends CRM_Member_DAO_MembershipType implem
    *
    * Since this is used from the batched script caching helps.
    *
-   * Caching is by domain - if that hits any issues we should add a new function getDomainMembershipTypes
-   * or similar rather than 'just add another param'! but this is closer to earlier behaviour so 'should' be OK.
+   * All domains are cached together and filtered by $domain on retrieval.
+   *
+   * @param int|bool $domain
+   *   Domain ID to filter by, TRUE for current domain, or FALSE for all domains.
    *
    * @return array
    *   List of membershipType details keyed by membershipTypeID
    * @throws \CRM_Core_Exception
    */
-  public static function getAllMembershipTypes(): array {
-    $cacheString = __CLASS__ . __FUNCTION__ . CRM_Core_Config::domainID() . '_' . CRM_Core_I18n::getLocale();
-    if (!Civi::cache('metadata')->has($cacheString)) {
-      $types = (array) MembershipType::get(FALSE)->addOrderBy('weight')->addWhere('domain_id', '=', 'current_domain')->execute()->indexBy('id');
+  public static function getAllMembershipTypes(int|bool $domain = TRUE): array {
+    $cacheString = __CLASS__ . __FUNCTION__ . '_' . CRM_Core_I18n::getLocale();
+    $types = Civi::cache('metadata')->get($cacheString);
+    if (!isset($types)) {
+      $types = (array) MembershipType::get(FALSE)->addOrderBy('weight')->execute()->indexBy('id');
       $taxRates = CRM_Core_PseudoConstant::getTaxRates();
       foreach ($types as $id => $type) {
         $types[$id]['tax_rate'] = (float) ($taxRates[$type['financial_type_id']] ?? 0.0);
@@ -818,7 +765,13 @@ class CRM_Member_BAO_MembershipType extends CRM_Member_DAO_MembershipType implem
       }
       Civi::cache('metadata')->set($cacheString, $types);
     }
-    return Civi::cache('metadata')->get($cacheString);
+    if ($domain) {
+      $domain = $domain === TRUE ? CRM_Core_BAO_Domain::getDomainID() : $domain;
+      return array_filter($types, function ($value) use ($domain) {
+        return $value['domain_id'] === $domain;
+      });
+    }
+    return $types;
   }
 
   /**
@@ -830,7 +783,7 @@ class CRM_Member_BAO_MembershipType extends CRM_Member_DAO_MembershipType implem
    * @throws \CRM_Core_Exception
    */
   public static function getMembershipType($id) {
-    return self::getAllMembershipTypes()[$id];
+    return self::getAllMembershipTypes(FALSE)[$id];
   }
 
 }

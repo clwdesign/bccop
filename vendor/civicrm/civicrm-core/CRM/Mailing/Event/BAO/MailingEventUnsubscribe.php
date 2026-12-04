@@ -81,7 +81,7 @@ WHERE  email = %2
       'method' => 'Email',
       'tracking' => $ue->id,
     ];
-    CRM_Contact_BAO_SubscriptionHistory::create($shParams);
+    CRM_Contact_BAO_SubscriptionHistory::writeRecord($shParams);
 
     $transaction->commit();
 
@@ -232,7 +232,7 @@ WHERE  email = %2
     ];
     $doCached = CRM_Core_DAO::executeQuery($groupsCachedSQL, $groupsParams);
     $doAdded = CRM_Core_DAO::executeQuery($groupsAddedSQL, $groupsParams);
-    $allGroups = $doAdded->fetchAll() + $doCached->fetchAll();
+    $allGroups = array_merge($doAdded->fetchAll(), $doCached->fetchAll());
     if ($return) {
       $returnGroups = [];
       foreach ($allGroups as $group) {

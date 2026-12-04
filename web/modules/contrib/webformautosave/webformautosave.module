@@ -1,0 +1,87 @@
+<?php
+
+/**
+ * @file
+ * Contains webformautosave.module.
+ */
+
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Hook\Attribute\LegacyHook;
+use Drupal\Core\Routing\RouteMatchInterface;
+use Drupal\webform\WebformInterface;
+use Drupal\webformautosave\Hook\WebformautosaveHooks;
+
+/**
+ * Implements hook_help().
+ */
+#[LegacyHook]
+function webformautosave_help($route_name, RouteMatchInterface $route_match) {
+  return \Drupal::service(WebformautosaveHooks::class)->help($route_name, $route_match);
+}
+
+/**
+ * Implements hook_webform_third_party_settings_form_alter().
+ */
+#[LegacyHook]
+function webformautosave_webform_third_party_settings_form_alter(array &$form, FormStateInterface $form_state) {
+  \Drupal::service(WebformautosaveHooks::class)->webformThirdPartySettingsFormAlter($form, $form_state);
+}
+
+/**
+ * Implements hook_webform_submission_form_alter() for all webforms.
+ */
+#[LegacyHook]
+function webformautosave_webform_submission_form_alter(array &$form, FormStateInterface $form_state, $form_id) {
+  \Drupal::service(WebformautosaveHooks::class)->webformSubmissionFormAlter($form, $form_state, $form_id);
+}
+
+/**
+ * An ajax handler for the webformautosave draft submit.
+ */
+function webformautosave_ajax_handler(array &$form, FormStateInterface $form_state) {
+  $triggering_element = $form_state->getTriggeringElement();
+  return $form[$triggering_element['#array_parents'][0]];
+}
+
+/**
+ * Validation handler for forms with optimistic locking enabled.
+ *
+ * @param array $form
+ *   An associative array containing the structure of the form.
+ * @param \Drupal\Core\Form\FormStateInterface $form_state
+ *   The current state of the form.
+ */
+function webformautosave_optimistic_locking_validate(array $form, FormStateInterface $form_state) {
+  // Load the submission.
+  /** @var \Drupal\webform\WebformSubmissionForm $form_object */
+  $form_object = $form_state->getFormObject();
+  /** @var \Drupal\webform\WebformSubmissionInterface $webform_submission */
+  $webform_submission = $form_object->getEntity();
+  /** @var \Drupal\webformautosave\AutosaveHelper $autosave_helper */
+  $autosave_helper = \Drupal::service('webformautosave.helper');
+  // Get the time we have stored.
+  $stored_time = $form_state->get('optimistic_timestamp_' . $webform_submission->getToken());
+  // Get our current log object.
+  $log = $autosave_helper->getCurrentSubmissionLog($webform_submission);
+  $last_change_time = $log->timestamp;
+  // Check if the form has been changed.
+  if (isset($stored_time) && $last_change_time > $stored_time) {
+    /** @var \Drupal\webformautosave\AutosaveHelper $autosave_helper */
+    $autosave_helper = Drupal::service('webformautosave.helper');
+    // Build our submission URL.
+    $submission_url = $autosave_helper->getSubmissionUrl($webform_submission);
+    $first_field = $autosave_helper->getFirstWebformField($webform_submission);
+    // Inform the user that another user is changing the form.
+    $form_state->setErrorByName($first_field, t('The content has been modified by another user, or you have already submitted modifications. As a result, you must <a href="@url">reload the data on this form</a> before you may proceed.', [
+      '@url' => $submission_url->toString(),
+    ]));
+  }
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_presave() for webform entities.
+ */
+#[LegacyHook]
+function webformautosave_webform_presave(WebformInterface $webform) {
+  \Drupal::service(WebformautosaveHooks::class)->webformPresave($webform);
+}

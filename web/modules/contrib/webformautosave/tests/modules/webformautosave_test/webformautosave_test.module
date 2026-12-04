@@ -1,0 +1,81 @@
+<?php
+
+/**
+ * @file
+ * Support module for Webform Autosave tests.
+ */
+
+use Drupal\webform\WebformSubmissionInterface;
+
+/**
+ * Gets the kind of request that is saving the submission.
+ *
+ * @return string
+ *   Either 'autosave' or 'submit'.
+ */
+function webformautosave_test_request_type() {
+  $request = \Drupal::request()->request;
+  $trigger = $request->get('_triggering_element_value', $request->get('op'));
+  return $trigger === 'Autosave Trigger' ? 'autosave' : 'submit';
+}
+
+/**
+ * Records a save event.
+ *
+ * Events are written to a file, not the database, so they can be read while
+ * the save's transaction is still open.
+ *
+ * @param string $event
+ *   Either 'start' or 'end'.
+ */
+function webformautosave_test_record($event) {
+  $request = \Drupal::request();
+  $record = [
+    'type' => webformautosave_test_request_type(),
+    'event' => $event,
+    // Use the time the request arrived for 'start', before it could wait on
+    // any locks.
+    'time' => $event === 'start' ? $request->server->get('REQUEST_TIME_FLOAT') : microtime(TRUE),
+  ];
+  file_put_contents('public://webformautosave_test.log', json_encode($record) . "\n", FILE_APPEND | LOCK_EX);
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_presave() for webform_submission entities.
+ */
+function webformautosave_test_webform_submission_presave(WebformSubmissionInterface $webform_submission) {
+  if (\Drupal::request()->isMethod('GET')) {
+    return;
+  }
+  webformautosave_test_record('start');
+  // Keep the request in flight to widen the window for concurrent saves.
+  $delays = \Drupal::state()->get('webformautosave_test.delays', []);
+  $type = webformautosave_test_request_type();
+  if (!empty($delays[$type])) {
+    usleep($delays[$type] * 1000);
+  }
+  // Make the request fail when testing error handling.
+  if ($type === 'autosave' && \Drupal::state()->get('webformautosave_test.fail_autosave')) {
+    throw new \RuntimeException('Autosave failed for testing.');
+  }
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_update() for webform_submission entities.
+ */
+function webformautosave_test_webform_submission_update(WebformSubmissionInterface $webform_submission) {
+  if (\Drupal::request()->isMethod('GET')) {
+    return;
+  }
+  webformautosave_test_record('end');
+}
+
+/**
+ * Implements hook_library_info_alter().
+ */
+function webformautosave_test_library_info_alter(array &$libraries, $extension) {
+  // Count listeners from before the autosave behaviors are loaded.
+  if ($extension === 'webformautosave' && isset($libraries['webformautosave'])) {
+    $libraries['webformautosave']['dependencies'][] = 'webformautosave_test/count_listeners';
+  }
+}

@@ -59,6 +59,7 @@ class Xml extends BaseReader
         // use positive lookahead to "protect" valid xml entities
         $contents = Preg::replace('/&(?=(?:amp|lt|gt|quot|apos|#[0-9]+|#x[0-9a-fA-F]+);)/', "\u{fffe}", trim($contents));
         // now decode remaining html entities
+        $contents = preg_replace('/&(amp|lt|gt|quot|apos);/', "\u{fffe}\u{feff}\$1;", trim($contents)) ?? $contents;
         $contents = html_entity_decode($contents, ENT_NOQUOTES | ENT_SUBSTITUTE | ENT_HTML401, 'UTF-8');
         // Escape remaining ampersands, restore those which were replaced with fffe
         $contents = str_replace(['&', "\u{fffe}"], ['&amp;', '&'], $contents);

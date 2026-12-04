@@ -1,0 +1,14 @@
+name: Rabbit Hole
+type: module
+description: Basic functionality that is shared among the different Rabbit Hole modules.
+core_version_requirement: ^9.5 || ^10 || ^11
+package: Other
+configure: rabbit_hole.settings
+test_dependencies:
+  - token:token
+  - tour:tour
+
+# Information added by Drupal.org packaging script on 2026-10-21
+version: '2.0.0-beta3'
+project: 'rabbit_hole'
+datestamp: 1792604555

@@ -1,0 +1,22 @@
+<?php
+
+/**
+ * @file
+ * Support module for Webform Navigation tests.
+ */
+
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\webformnavigation\WebformNavigationHelper;
+
+/**
+ * Implements hook_webform_submission_form_alter().
+ */
+function webformnavigation_test_webform_submission_form_alter(array &$form, FormStateInterface $form_state, $form_id) {
+  // Record each form built to validate the submission, and the pages it
+  // validates together.
+  if ($form_state->get(WebformNavigationHelper::VALIDATING)) {
+    $builds = \Drupal::state()->get('webformnavigation_test.validation_builds', []);
+    $builds[] = $form_state->get(WebformNavigationHelper::VALIDATE_PAGES) ?? [];
+    \Drupal::state()->set('webformnavigation_test.validation_builds', $builds);
+  }
+}

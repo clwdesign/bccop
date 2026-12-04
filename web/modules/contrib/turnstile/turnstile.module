@@ -1,0 +1,234 @@
+<?php
+
+/**
+ * @file
+ * Verifies if user is a human without necessity to solve a CAPTCHA.
+ */
+
+use Drupal\Core\Routing\RouteMatchInterface;
+use Drupal\turnstile\Turnstile\Drupal8Post;
+use Drupal\turnstile\Turnstile\Turnstile;
+
+/**
+ * Implements hook_captcha().
+ */
+function turnstile_captcha($op, $captcha_type = '') {
+
+  switch ($op) {
+    case 'list':
+      return ['Turnstile'];
+
+    case 'generate':
+      $captcha = [];
+      if ($captcha_type == 'Turnstile') {
+        $config = \Drupal::config('turnstile.settings');
+        $renderer = \Drupal::service('renderer');
+        $turnstile_keys = turnstile_keys();
+        $turnstile_site_key = $turnstile_keys['site_key'];
+        $turnstile_secret_key = $turnstile_keys['secret_key'];
+
+        $language = $config->get('widget.language');
+
+        if ($language == 'site-language') {
+          $language = \Drupal::languageManager()->getDefaultLanguage()->getId();
+        }
+        elseif ($language == 'user-language') {
+          $language = \Drupal::languageManager()->getCurrentLanguage()->getId();
+        }
+
+        if (!empty($turnstile_site_key) && !empty($turnstile_secret_key)) {
+          $attributes = [
+            'class' => 'cf-turnstile',
+            'data-sitekey' => $turnstile_site_key,
+            'data-theme' => $config->get('widget.theme'),
+            'data-size' => $config->get('widget.size'),
+            'data-language' => $language,
+            'data-retry' => $config->get('widget.retry'),
+            'data-retry_interval' => $config->get('widget.retry_interval'),
+            'data-appearance' => $config->get('widget.appearance'),
+            'data-tabindex' => $config->get('widget.tabindex'),
+          ];
+
+          $turnstile = new Turnstile($turnstile_site_key, $turnstile_secret_key, $attributes);
+          $captcha = $turnstile->getWidget('turnstile_captcha_validation');
+        }
+        else {
+          // Fallback to Math captcha as Turnstile is not configured. Invoke
+          // the hook through the module handler so this keeps working if the
+          // CAPTCHA module converts its procedural hooks to hook classes.
+          $captcha = \Drupal::moduleHandler()->invoke('captcha', 'captcha', ['generate', 'Math']);
+        }
+
+        // If module configuration changes the form cache need to be refreshed.
+        $renderer->addCacheableDependency($captcha['form'], $config);
+      }
+      return $captcha;
+  }
+}
+
+/**
+ * CAPTCHA Callback; Validates the Turnstile code.
+ */
+function turnstile_captcha_validation($solution, $response, $element, $form_state): bool {
+  // Bypass validation during AJAX rebuilds. This ensures the single-use
+  // Turnstile token is not consumed ("burned") during partial form updates
+  // using AJAX, preserving it for the final submission.
+  if (!$form_state->isSubmitted()) {
+    return TRUE;
+  }
+
+  $turnstile_keys = turnstile_keys();
+  $turnstile_site_key = $turnstile_keys['site_key'];
+  $turnstile_secret_key = $turnstile_keys['secret_key'];
+
+  // The token is posted as a hidden form field, so read it from the POST
+  // parameter bag directly; Request::get() is deprecated as of Symfony 7.4.
+  $response_token = \Drupal::request()->request->get('cf-turnstile-response');
+
+  if (empty($response_token) || empty($turnstile_secret_key)) {
+    return FALSE;
+  }
+
+  $captcha = new Turnstile($turnstile_site_key, $turnstile_secret_key, [], new Drupal8Post());
+  $captcha->validate($response_token, \Drupal::request()->getClientIp());
+
+  if ($captcha->isSuccess()) {
+    // Verified!
+    return TRUE;
+  }
+  else {
+    foreach ($captcha->getErrors() as $error) {
+      \Drupal::logger('turnstile')->error('@error', ['@error' => $error]);
+    }
+  }
+  return FALSE;
+}
+
+/**
+ * Implements hook_help().
+ */
+function turnstile_help($route_name, RouteMatchInterface $route_match) {
+  switch ($route_name) {
+
+    case 'help.page.turnstile':
+      $output = '';
+      $output .= '<h3>' . t('About') . '</h3>';
+      $output .= t("<p>Cloudflare Turnstile delivers frustration-free, CAPTCHA-free web experiences to website visitors - with just a simple snippet of free code.</p><p>What's more, Turnstile stops abuse and confirms visitors are real without the data privacy concerns or awful UX that CAPTCHAs thrust on users.</p>");
+
+      // Add a link to the Drupal.org project.
+      $output .= '<p>';
+      $output .= t('Visit the <a href=":project_link">Turnstile project page</a> on Drupal.org for more information.', [
+        ':project_link' => 'https://www.drupal.org/project/turnstile',
+      ]);
+      $output .= '</p>';
+
+      return $output;
+
+    default:
+  }
+}
+
+/**
+ * Implements hook_library_info_build().
+ */
+function turnstile_library_info_build() {
+  $config = \Drupal::config('turnstile.settings');
+  $turnstile_src = $config->get('turnstile_src');
+
+  // Parse the URL so we can add elements to the querystring if we need to.
+  $turnstile_src_pieces = parse_url($turnstile_src);
+  $turnstile_src = '';
+
+  // Piece the URL back together.
+  $turnstile_src .= ($turnstile_src_pieces['scheme'] ?? 'https') . '://';
+  $turnstile_src .= $turnstile_src_pieces['host'] ?? 'challenges.cloudflare.com';
+  $turnstile_src .= (isset($turnstile_src_pieces['port']) && $turnstile_src_pieces['port']) ? ':' . $turnstile_src_pieces['port'] : '';
+  $turnstile_src .= $turnstile_src_pieces['path'] ?? '';
+  parse_str(($turnstile_src_pieces['query'] ?? ''), $turnstile_src_query);
+
+  // Modify the rendering behavior so that we can call it explicitly.
+  $turnstile_src_query['onload'] = 'onloadTurnstileCallback';
+  $turnstile_src_query['render'] = 'explicit';
+  $turnstile_src .= '?' . http_build_query($turnstile_src_query);
+  $turnstile_src .= (isset($turnstile_src_pieces['fragment']) && $turnstile_src_pieces['fragment']) ? '#' . $turnstile_src_pieces['fragment'] : '';
+
+  $libraries = [];
+
+  $libraries['turnstile.remote'] = [
+    'js' => [
+      $turnstile_src => [
+        'type' => 'external',
+        'attributes' => [
+          'defer' => TRUE,
+          'async' => TRUE,
+        ],
+        'minified' => TRUE,
+      ],
+    ],
+  ];
+
+  return $libraries;
+}
+
+/**
+ * Implements hook_page_attachments().
+ */
+function turnstile_page_attachments(array &$attachments) {
+  $config = \Drupal::config('turnstile.settings');
+  $turnstile_src = $config->get('turnstile_src');
+
+  // Parse the URL so we can add elements to the querystring if we need to.
+  $turnstile_src_pieces = parse_url($turnstile_src);
+  $turnstile_src = '';
+
+  // Piece the URL back together.
+  $turnstile_src .= ($turnstile_src_pieces['scheme'] ?? 'https') . '://';
+  $turnstile_src .= $turnstile_src_pieces['host'] ?? 'challenges.cloudflare.com';
+
+  $attachments['#attached']['html_head'][] = [
+    [
+      '#tag' => 'link',
+      '#attributes' => [
+        'rel' => 'preconnect',
+        'href' => $turnstile_src,
+      ],
+    ],
+    'turnstile_preconnect_cloudflare',
+  ];
+}
+
+/**
+ * Returns the site and secret keys.
+ */
+function turnstile_keys() {
+  $config = \Drupal::config('turnstile.settings');
+
+  // If the test keys are present, override the production keys.
+  $testing_site_key = $config->get('testing_site_key');
+  $testing_secret_key = $config->get('testing_secret_key');
+
+  if (!empty($testing_site_key) && !empty($testing_secret_key)) {
+    return [
+      'site_key' => $testing_site_key,
+      'secret_key' => $testing_secret_key,
+    ];
+  }
+
+  $keys = FALSE;
+
+  // Let's do a quick reality check; if the Key module hasn't been added,
+  // pulling the keys will throw an error (of course).
+  if (\Drupal::moduleHandler()->moduleExists('key')) {
+    $keys = \Drupal::service('key.repository')->getKey($config->get('keys'));
+  }
+
+  if ($keys) {
+    return $keys->getKeyValues();
+  }
+  else {
+    return [
+      'site_key' => '',
+      'secret_key' => '',
+    ];
+  }
+}
