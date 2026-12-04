@@ -37,6 +37,7 @@
         "drupal/entity_print": "^2.20",
         "drupal/entity_reference_revisions": "^1.14",
         "drupal/field_group": "^4.0",
+        "drupal/fontawesome": "^3.0",
         "drupal/gin": "^5.0",
         "drupal/google_tag": "^2.0",
         "drupal/honeypot": "^2.0",

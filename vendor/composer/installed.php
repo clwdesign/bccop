@@ -1,9 +1,9 @@
 <?php return array(
     'root' => array(
         'name' => 'drupal/recommended-project',
-        'pretty_version' => 'dev-civicrm-demo',
-        'version' => 'dev-civicrm-demo',
-        'reference' => 'acd3a82dd8fe25a05e222a5ca31a77fdbea3dc5f',
+        'pretty_version' => 'dev-dev',
+        'version' => 'dev-dev',
+        'reference' => 'dd583f05eb51208b770e9db85d52468a8ba63ebe',
         'type' => 'project',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -667,6 +667,15 @@
             'aliases' => array(),
             'dev_requirement' => false,
         ),
+        'drupal/fontawesome' => array(
+            'pretty_version' => '3.0.0',
+            'version' => '3.0.0.0',
+            'reference' => '3.0.0',
+            'type' => 'drupal-module',
+            'install_path' => __DIR__ . '/../../web/modules/contrib/fontawesome',
+            'aliases' => array(),
+            'dev_requirement' => false,
+        ),
         'drupal/gin' => array(
             'pretty_version' => '5.0.16',
             'version' => '5.0.16.0',
@@ -875,9 +884,9 @@
             'dev_requirement' => false,
         ),
         'drupal/recommended-project' => array(
-            'pretty_version' => 'dev-civicrm-demo',
-            'version' => 'dev-civicrm-demo',
-            'reference' => 'acd3a82dd8fe25a05e222a5ca31a77fdbea3dc5f',
+            'pretty_version' => 'dev-dev',
+            'version' => 'dev-dev',
+            'reference' => 'dd583f05eb51208b770e9db85d52468a8ba63ebe',
             'type' => 'project',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
