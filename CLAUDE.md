@@ -1,0 +1,97 @@
+# CLAUDE.md
+
+Guidance for Claude Code when working in this repository.
+
+## Project overview
+
+BCCOP site: **Drupal 11** with **CiviCRM 6.19** integrated, built by Weaver.
+
+- Composer project based on `drupal/recommended-project`. The docroot is `web/`.
+- PHP 8.4, MariaDB 11.8, nginx-fpm (all under DDEV).
+- Main branch: `main`. Current working branch: `civicrm-demo`.
+- `vendor/`, `web/core/` and `web/modules/contrib/` are **committed to git**. Composer changes therefore show up as large diffs.
+
+## Hard rules
+
+1. **Never modify core or third-party code.** Do not touch:
+   - `web/core/`
+   - `vendor/`, including `vendor/civicrm/civicrm-core` and `civicrm-packages`
+   - `web/modules/contrib/`, `web/themes/contrib/`, `web/profiles/contrib/`, `web/libraries/`
+   - Drupal scaffold files in `web/` (`index.php`, `update.php`, `autoload.php`, `robots.txt`, `.htaccess`, etc.)
+
+   To change their behaviour, use hooks, event subscribers, service decorators, plugin overrides, theme overrides or CiviCRM hooks/extensions in custom code. If a patch really is unavoidable, propose it as a `cweagans/composer-patches` entry in `composer.json` (with justification) and never edit the files directly.
+
+2. **All code changes go to the user for review first.**
+   - Before editing any file, describe the change and show the proposed diff or code. Then wait for explicit approval.
+   - Approval applies to the change that was shown. Changes you discover later in the same task need their own approval.
+   - Never `git commit`, `git push`, merge, or create branches/PRs unless the user asks.
+   - Never commit or stage `CLAUDE.md`. It stays local and untracked.
+   - Never run commands that change the site's state without asking first. Examples: `composer require/update/remove`, `drush updb`, `drush cim/cex`, `drush en/pmu`, `cv` API writes, DB imports, `ddev delete`.
+   - Read-only commands are fine without asking. Examples: `drush status`, `drush pml`, `drush config:get`, `cv api4 ... get`, `git status/diff/log`, reading logs.
+
+3. **Never read, print or commit secrets.** That covers `web/sites/default/settings*.php`, `civicrm.settings.php`, `civicrm-dreamhost.settings.php`, `.env`, and anything in `private/` or `civicrm_private/`. Only open these when the task needs it, and never echo credentials, hash salts or site keys.
+
+## Local development (DDEV)
+
+All PHP, Composer, Drush and CiviCRM CLI commands run **inside DDEV**, never on the Windows host.
+
+```bash
+ddev start                 # start the project (https://bccop-civicrm.ddev.site)
+ddev describe              # URLs, DB credentials, services
+ddev drush status
+ddev drush cr              # clear Drupal caches
+ddev drush uli             # one-time admin login link
+ddev composer <cmd>        # Composer (ask before require/update/remove)
+ddev exec cv flush         # clear CiviCRM caches
+ddev exec cv api4 Contact.get +l 5   # CiviCRM APIv4 (read-only example)
+ddev xdebug on|off         # toggle Xdebug (off by default)
+ddev logs                  # container logs
+ddev launch /mailpit       # captured outgoing mail
+ddev export-db / ddev import-db   # ask before importing
+ddev snapshot              # take one before risky DB operations
+```
+
+`ddev drush civicrm:*` commands are also available through `drupal/civicrm_drush`.
+
+## Directory layout
+
+| Path | Purpose |
+|---|---|
+| `web/modules/custom/` | **Custom Drupal modules: where our code lives** |
+| `web/themes/custom/` | Custom themes (none yet; admin theme is Gin) |
+| `web/modules/contrib/`, `web/core/`, `vendor/` | Composer-managed. Do not edit |
+| `web/sites/default/files/` | Public files (gitignored) |
+| `web/sites/default/files/sync/` | Drupal config sync directory (DDEV default, gitignored) |
+| `web/sites/default/files/civicrm/` | CiviCRM public files/templates cache |
+| `private/` | Drupal private files (gitignored) |
+| `civicrm_private/` | CiviCRM private dirs: `ConfigAndLog/` (logs), `custom/`, `upload/` (gitignored) |
+| `recipes/` | Drupal recipes |
+
+### Custom modules
+
+- `bccop_webforms`: package "Weaver". It adds form alters (e.g. `user_form`), a settings form (`src/Form/BCCOPWebformsSettingsForm.php`) and a theme negotiator (`src/Theme/SwitcherNegotiator.php`).
+
+## Coding conventions
+
+- Follow Drupal coding standards (2-space indent, PSR-4 under `src/`, docblocks on functions/classes). `.editorconfig` applies.
+- Custom module machine names use the `bccop_` prefix, and `package: 'Weaver'` in `.info.yml`.
+- `core_version_requirement: ^10.6 || ^11.3` (or `^11` for new modules).
+- Prefer dependency injection in classes (forms, controllers, plugins, services) over `\Drupal::` static calls. In `.module` files, keep procedural hooks thin and delegate to services. Use OOP `#[Hook]` attribute classes where appropriate for Drupal 11.
+- Use CiviCRM **APIv4** (`\Civi\Api4\...` or `civicrm_api4()`), not APIv3 or direct SQL against `civicrm_*` tables. Call `\Drupal::service('civicrm')->initialize()` before using the CiviCRM API from Drupal code.
+- CiviCRM customisations go in Drupal hooks/custom modules or in a CiviCRM extension (scaffold with `ddev exec civix`). Never edit CiviCRM core templates or PHP. Use template overrides via a custom templates dir or an extension.
+- Debug output (`dpm()`, `kint()`, `var_dump`) must not be left in proposed code. Devel is a dev-only dependency.
+- Mail: `mail_safety` and DDEV Mailpit catch outgoing mail locally. Don't disable them.
+
+## Configuration management
+
+- Config is exported to `web/sites/default/files/sync/`, which is currently **gitignored**. Ask before any `drush cex`/`cim`.
+- Many CiviCRM settings live in the database, not in Drupal config. Note this when proposing changes that need manual admin steps.
+
+## Verifying changes (after approval)
+
+```bash
+ddev drush cr
+ddev exec cv flush                  # if CiviCRM is affected
+ddev drush watchdog:show --count=20 # recent Drupal log entries
+tail civicrm_private/ConfigAndLog/CiviCRM.*.log
+```
