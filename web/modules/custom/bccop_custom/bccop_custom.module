@@ -1,0 +1,29 @@
+<?php
+
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Url;
+
+/**
+ * Instance of hook_form_alter
+ **/
+function bccop_custom_form_alter(&$form, FormStateInterface $form_state, $form_id) {
+
+  switch ($form_id) {
+    case 'user_login_form':
+      $form['name']['#title'] = t('BCCOP MEMBER #');
+
+      // if coming from Access Denied page, there will be a 'goto' parameter that will become a redirect
+      if (isset($_GET['goto'])) {
+        $form['#submit'][] = 'bccop_custom_user_login_form_submit';
+      }
+      break;
+  }
+}
+
+/**
+ * Custom submit handler for login form.
+ */
+function bccop_custom_user_login_form_submit($form, FormStateInterface $form_state) {
+  $url = Url::fromUri($_GET['goto']);
+  $form_state->setRedirectUrl($url);
+}

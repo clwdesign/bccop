@@ -154,15 +154,6 @@ function bccop_webforms_form_alter(&$form, FormStateInterface $form_state, $form
 
   switch ($form_id) {
 
-    case 'user_login_form':
-      $form['name']['#title'] = t('PACS #');
-
-      // if coming from Access Denied page, there will be a 'goto' parameter that will become a redirect
-      if (isset($_GET['goto'])) {
-        $form['#submit'][] = 'bccop_webforms_user_login_form_submit';
-      }
-      break;
-
     case 'webform_settings_submissions_form':
       foreach ($form as $element) {
         if (
