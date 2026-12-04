@@ -1,0 +1,5 @@
+name: 'BCCOP Custom Webforms Module'
+type: module
+description: 'Adds custom functions for BCCOP Webforms'
+package: 'Weaver'
+core_version_requirement: ^10.6 || ^11.3

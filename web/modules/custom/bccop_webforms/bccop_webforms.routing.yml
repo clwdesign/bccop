@@ -1,0 +1,7 @@
+bccop_webforms.settings_page:
+  path: '/admin/config/bccop-webforms'
+  defaults:
+    _form: '\Drupal\bccop_webforms\Form\BCCOPWebformsSettingsForm'
+    _title: 'BCCOP Webforms settings'
+  requirements:
+    _permission: 'administer content'

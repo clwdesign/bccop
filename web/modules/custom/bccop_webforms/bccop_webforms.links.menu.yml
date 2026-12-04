@@ -1,0 +1,6 @@
+bccop_webforms.admin:
+  title: 'BCCOP Webforms settings'
+  description: 'BCCOP webforms settings'
+  parent: system.admin_config
+  route_name: bccop_webforms.settings_page
+  weight: 100

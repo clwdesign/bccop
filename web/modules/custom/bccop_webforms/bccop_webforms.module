@@ -1,0 +1,226 @@
+<?php
+
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Render\Markup;
+use Drupal\user\Entity\User;
+use Drupal\webform\Entity\Webform;
+
+/**
+ * Instance of hook_form_alter
+ **/
+function bccop_webforms_form_alter(&$form, FormStateInterface $form_state, $form_id) {
+  // dpm($form_id);
+  $current_user = User::load(\Drupal::currentUser()->id());
+
+  if ($form_id == 'user_form') {
+
+    // set title for the form page
+    $route = \Drupal::routeMatch();
+    $params = $route->getParameters()->all();
+    $title = t('Edit This Profile');
+
+    // add form class with user roles
+    if (
+    	in_array('administrator', $current_user->getRoles()) || 
+    	in_array('content_editor', $current_user->getRoles())
+    ) {
+      $form['#attributes']['class'][] = 'administrator-logged-in';
+    }
+
+    // add form title
+    $form['title'] = [
+      '#type' => 'html_tag',
+      '#tag' => 'h1',
+      '#attributes' => [
+        'class' => 'title',
+      ],
+      '#value' => $title,
+      '#weight' => -99999
+    ];
+  }
+
+  if (isset($form['#webform_id'])) {
+
+    $webform = Webform::load($form['#webform_id']);
+    $route = \Drupal::routeMatch();
+    $params = $route->getParameters()->all();
+    $submission = (isset($params['webform_submission'])) ? $params['webform_submission'] : '';
+
+    $categories = $webform->get('categories');
+
+    if (
+      $categories != NULL &&
+      in_array('Member', $categories)
+    ) {
+
+      $form['actions']['#attributes']['class'][] = 'member-webform-form-actions';
+
+      foreach ($form['actions'] as $key => $action) {
+
+        if (
+        	is_array($action) && 
+        	isset($action['#type']) && 
+        	$action['#type'] == 'submit'
+        ) {
+
+          switch ($key) {
+            case 'draft':
+              $form['actions'][$key]['#value'] = '<i class="fa-regular fa-save mr-1"></i>' . t('Save progress');
+              $form['actions'][$key]['#attributes']['class'][] = 'btn-outline-blue bccop-loading-trigger';
+              $form['actions'][$key]['#attributes']['data-bccop-loading'] = t('SAVING DRAFT...');
+              $form['actions'][$key]['#attributes']['data-toggle'] = 'tooltip';
+              $form['actions'][$key]['#attributes']['data-placement'] = 'top';
+              $form['actions'][$key]['#attributes']['title'] = t('Click on this button to save everything you have already entered into the form. The forms also save whenever you change pages.');
+              break;
+
+            case 'preview_next':
+              $form['actions'][$key]['#attributes']['data-toggle'] = 'tooltip';
+              $form['actions'][$key]['#attributes']['data-placement'] = 'top';
+              $form['actions'][$key]['#attributes']['class'][] = 'btn-lg';
+              $form['actions'][$key]['#attributes']['class'][] = 'link-color-white';
+              $form['actions'][$key]['#attributes']['title'] = t('Click on this button to review and then submit this form. Your form will not be marked as completed until you have finished this step.');
+              $form['actions'][$key]['#value'] = t('Verify and then Submit') . ' <i class="fa-solid fa-arrow-right"></i>';
+              break;
+
+            case 'submit':
+              $form['actions'][$key]['#attributes']['data-toggle'] = 'tooltip';
+              $form['actions'][$key]['#attributes']['data-placement'] = 'top';
+              $form['actions'][$key]['#attributes']['class'][] = 'btn-lg';
+              $form['actions'][$key]['#attributes']['class'][] = 'link-color-white bccop-loading-trigger';
+              $form['actions'][$key]['#attributes']['data-bccop-loading'] = t('SUBMITTING FORM...');
+              $form['actions'][$key]['#attributes']['title'] = t('Click on this button to complete this form. It will be considered finished for the purposes of submitting your forms package.');
+              $form['actions'][$key]['#value'] = t('Submit Completed Form') . ' <i class="fa-solid fa-check-double"></i>';
+              break;
+
+            case 'wizard_next':
+              $form['actions'][$key]['#attributes']['data-toggle'] = 'tooltip';
+              $form['actions'][$key]['#attributes']['data-placement'] = 'top';
+              $form['actions'][$key]['#attributes']['class'][] = 'link-color-white';
+              $form['actions'][$key]['#attributes']['class'][] = 'btn-lg';
+              $form['actions'][$key]['#attributes']['title'] = t('Click on this button to move to the next page. Your form progress will also be saved.');
+              $form['actions'][$key]['#value'] =  t('NEXT') . '<i class="fa-solid fa-arrow-right pl-2"></i>';
+              break;
+
+            case 'preview_prev':
+            case 'wizard_prev':
+              $form['actions'][$key]['#attributes']['data-toggle'] = 'tooltip';
+              $form['actions'][$key]['#attributes']['data-placement'] = 'top';
+              $form['actions'][$key]['#attributes']['class'][] = 'link-color-white';
+              $form['actions'][$key]['#attributes']['class'][] = 'btn-lg';
+              $form['actions'][$key]['#attributes']['title'] = t('Click on this button to move to the previous page. Your form progress will also be saved.');
+              $form['actions'][$key]['#value'] =  '<i class="fa-solid fa-arrow-left pr-2"></i>' . t('PREV');
+              break;
+          }
+        }
+      }
+  
+      // set validation according to submission status -- do not save as draft if completed
+      $validation = [
+        '::validateForm',
+        '::draft',
+      ];
+      if (is_object($submission) && $submission->isCompleted()) {
+        $validation = [
+          '::validateForm',
+        ];
+      }
+      $form['actions']['bccop_back'] = [
+        '#type' => 'submit',
+        '#value' => '<i class="fa-solid fa-arrow-left"></i> ' . t('Go Back to Forms Access Page'),
+        '#weight' => -500,
+        '#attributes' => [
+            'class' => ['btn', 'btn-outline-blue'],
+            'formnovalidate' => 'formnovalidate',
+            'data-toggle' => 'tooltip',
+            'data-placement' => 'top',
+            'title' => t('Click on this button to return to your Forms Access page. Your form progress will be saved and you can return later to complete it.'),
+
+
+        ],
+        '#limit_validation_errors' => [],
+        '#validate' => $validation,
+        '#submit' => [
+          '::submitForm',
+          '::save',
+          'bccop_webforms_back_submit'
+        ],
+      ];
+
+      if (isset($form['actions']['submit'])) {
+        $form['actions']['submit']['#submit'][] = 'bccop_webforms_webform_submission_submit';
+      }
+    }
+  }
+
+  switch ($form_id) {
+
+    case 'user_login_form':
+      $form['name']['#title'] = t('PACS #');
+
+      // if coming from Access Denied page, there will be a 'goto' parameter that will become a redirect
+      if (isset($_GET['goto'])) {
+        $form['#submit'][] = 'bccop_webforms_user_login_form_submit';
+      }
+      break;
+
+    case 'webform_settings_submissions_form':
+      foreach ($form as $element) {
+        if (
+          is_array($element) &&
+          isset($element['#type']) &&
+          $element['#type'] == 'details'
+        ) {
+          $element['#open'] = FALSE;
+        }
+      }
+      break;
+  }
+}
+
+/** 
+ * Custom submit handler to redirect Member webform submissions
+ */
+function bccop_webforms_webform_submission_submit(&$form, FormStateInterface $form_state) {
+  // $member = PACSMember::loadFromOwnerId(\Drupal::currentUser()->id());
+  
+  // if (empty($member)) {
+  //   return;
+  // }
+
+  // $active_certification = $member->getActiveCertification();
+
+  // $message = t('Your form submission was saved. You can return to edit that form later and it will restore its current values.');
+  // $message = Markup::create($message);
+  // \Drupal::messenger()->addStatus($message);
+
+  // if ($active_certification == NULL) {
+
+  //   $form_state->setRedirect('entity.pacs_member.canonical', ['pacs_member' => $member->id()]);
+
+  // } else {
+
+  //   $form_state->setRedirect('entity.pacs_period.canonical', ['pacs_period' => $active_certification->id()]);
+  // }
+}
+
+/**
+ * Custom submit handler for when "Back" button used on webforms.
+ */
+function bccop_webforms_back_submit(&$form, FormStateInterface $form_state) {
+  // $member = PACSMember::loadFromOwnerId(\Drupal::currentUser()->id());
+  // $active_certification = $member->getActiveCertification();
+
+	// $message = t('Your form submission was saved. You can return to edit that form later and it will restore its current values.');
+  // $message = Markup::create($message);
+  // \Drupal::messenger()->addStatus($message);
+
+  // if ($active_certification == NULL) {
+
+  //   $form_state->setRedirect('entity.pacs_member.canonical', ['pacs_member' => $member->id()]);
+
+  // } else {
+
+  //   $form_state->setRedirect('entity.pacs_period.canonical', ['pacs_period' => $active_certification->id()]);
+
+  // }
+}
