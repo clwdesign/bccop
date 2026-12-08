@@ -69,7 +69,7 @@ ddev snapshot              # take one before risky DB operations
 
 ### Custom modules
 
-- `bccop_webforms`: package "Weaver". It adds form alters (e.g. `user_form`), a settings form (`src/Form/BCCOPWebformsSettingsForm.php`) and a theme negotiator (`src/Theme/SwitcherNegotiator.php`, registered in `bccop_webforms.services.yml`) that forces the site's default front-end theme (`system.theme:default`) on webform submission view/edit routes, including `/admin/...` paths. `src/Hook/WebformNavDefaultHooks.php` seeds new "Member" webforms with defaults from `defaults/*.yml` (settings, webformnavigation and webform_entity_print third-party settings).
+- `bccop_webforms`: package "Weaver". It adds form alters (e.g. `user_form`), a settings form (`src/Form/BCCOPWebformsSettingsForm.php`) and a theme negotiator (`src/Theme/SwitcherNegotiator.php`, registered in `bccop_webforms.services.yml`) that forces the site's default front-end theme (`system.theme:default`) on webform submission view/edit routes, including `/admin/...` paths. `src/Hook/WebformNavDefaultHooks.php` seeds new "Member" webforms with defaults from `defaults/*.yml` (settings, plus webformnavigation, webform_entity_print and webformautosave third-party settings). To add another module's third-party defaults, add a `defaults/member_<module>_settings.yml` file and an entry in the `THIRD_PARTY_SETTINGS_FILES` map.
 
 ### Custom theme
 

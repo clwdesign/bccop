@@ -13,8 +13,15 @@ class WebformNavDefaultHooks {
   protected const CATEGORY = 'Member';
   protected const PLUGIN_ID = 'webform_navigation';
   protected const SETTINGS_FILE = __DIR__ . '/../../defaults/member_webform_settings.yml';
-  protected const NAVIGATION_SETTINGS_FILE = __DIR__ . '/../../defaults/member_webformnavigation_settings.yml';
-  protected const ENTITY_PRINT_SETTINGS_FILE = __DIR__ . '/../../defaults/member_webform_entity_print_settings.yml';
+
+  /**
+   * Third-party settings files, keyed by the module that owns the settings.
+   */
+  protected const THIRD_PARTY_SETTINGS_FILES = [
+    'webformnavigation' => __DIR__ . '/../../defaults/member_webformnavigation_settings.yml',
+    'webform_entity_print' => __DIR__ . '/../../defaults/member_webform_entity_print_settings.yml',
+    'webformautosave' => __DIR__ . '/../../defaults/member_webformautosave_settings.yml',
+  ];
 
   public function __construct(
     #[Autowire(service: 'plugin.manager.webform.handler')]
@@ -35,17 +42,12 @@ class WebformNavDefaultHooks {
       $webform->setSettings($settings);
     }
 
-    $navigation_settings = Yaml::decode(file_get_contents(self::NAVIGATION_SETTINGS_FILE));
-    if (is_array($navigation_settings)) {
-      foreach ($navigation_settings as $key => $value) {
-        $webform->setThirdPartySetting('webformnavigation', $key, $value);
-      }
-    }
-
-    $entity_print_settings = Yaml::decode(file_get_contents(self::ENTITY_PRINT_SETTINGS_FILE));
-    if (is_array($entity_print_settings)) {
-      foreach ($entity_print_settings as $key => $value) {
-        $webform->setThirdPartySetting('webform_entity_print', $key, $value);
+    foreach (self::THIRD_PARTY_SETTINGS_FILES as $module => $file) {
+      $third_party_settings = Yaml::decode(file_get_contents($file));
+      if (is_array($third_party_settings)) {
+        foreach ($third_party_settings as $key => $value) {
+          $webform->setThirdPartySetting($module, $key, $value);
+        }
       }
     }
   }

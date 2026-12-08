@@ -1,0 +1,6 @@
+# Webform Autosave (third-party) settings applied to new webforms in the
+# "Member" category. Values taken from the webform settings UI on 2026-12-08
+# (test_certification_form had none saved). Optimistic locking deliberately off.
+auto_save: true
+auto_save_time: 5000
+optimistic_locking: false
