@@ -1,0 +1,6 @@
+# Webform Navigation (third-party) settings applied to new webforms in the
+# "Member" category. Copied from test_certification_form on 2026-12-08.
+forward_navigation: true
+prevent_next_validation: true
+single_pass_validation: false
+additional_error_message: ''

@@ -1,0 +1,11 @@
+# Webform Entity Print (third-party) settings applied to new webforms in the
+# "Member" category. Copied from test_certification_form on 2026-12-08.
+template:
+  header: ''
+  footer: ''
+  css: ''
+export_types:
+  pdf:
+    enabled: true
+    link_text: ''
+    link_attributes: {  }
