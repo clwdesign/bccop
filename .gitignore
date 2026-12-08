@@ -46,3 +46,6 @@ web/.htaccess
 
 # Ignore dev theme folders
 .sass-cache/
+
+# Claude Code project instructions: local only, never commit
+/CLAUDE.md
