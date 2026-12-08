@@ -3,3 +3,6 @@ services:
     autowire: true
     tags:
       - { name: theme_negotiator, priority: 0 }
+
+  Drupal\bccop_webforms\BCCOPWebformsService:
+    autowire: true
