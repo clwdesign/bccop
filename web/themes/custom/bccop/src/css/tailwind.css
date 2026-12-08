@@ -1,0 +1,15 @@
+/**
+ * @file
+ * Tailwind entry point for the COABC BCCOP Website Theme.
+ * Compiled to css/style.css. Do not edit css/style.css directly.
+ */
+@import "tailwindcss";
+
+/* The theme folder (templates, .theme) is scanned automatically.
+   Also scan custom modules, which add classes from PHP. */
+@source "../../../../../modules/custom";
+
+@theme {
+  /* Design tokens (brand colours, fonts) go here, e.g.:
+     --color-brand-blue: #1d4f91; */
+}

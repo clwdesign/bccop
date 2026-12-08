@@ -33,7 +33,7 @@ BCCOP site: **Drupal 11** with **CiviCRM 6.19** integrated, built by Weaver.
 
 ## Local development (DDEV)
 
-All PHP, Composer, Drush and CiviCRM CLI commands run **inside DDEV**, never on the Windows host.
+All PHP, Composer, Drush and CiviCRM CLI commands run **inside DDEV**, never on the Windows host. (Exception: the theme's npm/Tailwind build runs on Windows; see Custom theme below.)
 
 ```bash
 ddev start                 # start the project (https://bccop-civicrm.ddev.site)
@@ -58,7 +58,7 @@ ddev snapshot              # take one before risky DB operations
 | Path | Purpose |
 |---|---|
 | `web/modules/custom/` | **Custom Drupal modules: where our code lives** |
-| `web/themes/custom/` | Custom themes (none yet; admin theme is Gin) |
+| `web/themes/custom/` | Custom themes (`bccop` front-end theme; admin theme is Gin) |
 | `web/modules/contrib/`, `web/core/`, `vendor/` | Composer-managed. Do not edit |
 | `web/sites/default/files/` | Public files (gitignored) |
 | `web/sites/default/files/sync/` | Drupal config sync directory (DDEV default, gitignored) |
@@ -69,7 +69,23 @@ ddev snapshot              # take one before risky DB operations
 
 ### Custom modules
 
-- `bccop_webforms`: package "Weaver". It adds form alters (e.g. `user_form`), a settings form (`src/Form/BCCOPWebformsSettingsForm.php`) and a theme negotiator (`src/Theme/SwitcherNegotiator.php`).
+- `bccop_webforms`: package "Weaver". It adds form alters (e.g. `user_form`), a settings form (`src/Form/BCCOPWebformsSettingsForm.php`) and a theme negotiator (`src/Theme/SwitcherNegotiator.php`, registered in `bccop_webforms.services.yml`) that forces the site's default front-end theme (`system.theme:default`) on webform submission view/edit routes, including `/admin/...` paths. `src/Hook/WebformNavDefaultHooks.php` seeds new "Member" webforms with defaults from `defaults/*.yml` (settings, webformnavigation and webform_entity_print third-party settings).
+
+### Custom theme
+
+- `bccop` ("COABC BCCOP Website Theme"): base theme `stable9`, styled with **Tailwind CSS v4** (CLI, no config file).
+  - Edit `src/css/tailwind.css` (design tokens go in its `@theme` block). Never edit anything in `css/`: it is compiled output, but it is committed so the server needs no Node.
+  - Tailwind scans the theme folder plus `web/modules/custom` for class names.
+  - **Rule: write theme styles with Tailwind `@apply` whenever possible.** Use plain CSS properties only when no utility (or arbitrary value like `border-b-[3px]`) can express them. Use Tailwind palette/theme values rather than hard-coded hex.
+  - Separate stylesheets live in `src/css/<name>.css`, start with `@reference "./tailwind.css";` (gives access to utilities and `@theme` tokens without re-emitting Tailwind), compile to `css/<name>.css`, and need: an extra `&& tailwindcss -i ... -o ... --minify` step in the `build` script, a new `watch:<name>` script added to the `concurrently` list in `watch`, and an entry in `bccop.libraries.yml`.
+  - The user runs npm from **Git Bash**, but npm still executes scripts with `cmd.exe`. Keep `package.json` scripts cmd-compatible: `&&` is fine; never use `&` for parallel jobs, `wait`, or other bash-only syntax (use `concurrently`).
+  - After `npm run watch` (unminified output), run `npm run build` before committing.
+  - Current stylesheets: `tailwind.css` → `css/style.css` (main), `local-tasks.css` → `css/local-tasks.css` (primary/secondary tabs and breadcrumbs on webform submission pages, targeted by block ID; the breadcrumb section may be temporary).
+  - **Exception to the DDEV rule: theme npm commands run on the Windows host**, from `web/themes/custom/bccop` (Node 25 / npm 11 on the host). `node_modules` contains Windows-only native binaries (lightningcss, oxide), so never run `npm install`/`npm run` for the theme inside DDEV: it fails, and reinstalling there would break the Windows setup.
+    ```powershell
+    npm run build   # minified build of all stylesheets
+    npm run watch   # during development
+    ```
 
 ## Coding conventions
 

@@ -1,0 +1,5 @@
+services:
+  Drupal\bccop_webforms\Theme\SwitcherNegotiator:
+    autowire: true
+    tags:
+      - { name: theme_negotiator, priority: 0 }

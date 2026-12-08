@@ -1,0 +1,15 @@
+{
+  "name": "bccop-theme",
+  "private": true,
+  "scripts": {
+    "build": "tailwindcss -i src/css/tailwind.css -o css/style.css --minify && tailwindcss -i src/css/local-tasks.css -o css/local-tasks.css --minify",
+    "watch": "concurrently -n main,tabs \"npm:watch:main\" \"npm:watch:tabs\"",
+    "watch:main": "tailwindcss -i src/css/tailwind.css -o css/style.css --watch",
+    "watch:tabs": "tailwindcss -i src/css/local-tasks.css -o css/local-tasks.css --watch"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "4.3.5",
+    "concurrently": "9.2.5",
+    "tailwindcss": "4.3.5"
+  }
+}

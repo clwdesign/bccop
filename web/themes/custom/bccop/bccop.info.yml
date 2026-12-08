@@ -1,0 +1,7 @@
+name: 'COABC BCCOP Website Theme'
+type: theme
+description: 'Custom front-end theme for the BCCOP website.'
+core_version_requirement: ^11
+base theme: stable9
+libraries:
+  - bccop/global-styling

@@ -6,11 +6,16 @@
 
 namespace Drupal\bccop_webforms\Theme;
 
+use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\Core\Theme\ThemeNegotiatorInterface;
 
 class SwitcherNegotiator implements ThemeNegotiatorInterface
 {
+  public function __construct(
+    protected ConfigFactoryInterface $configFactory,
+  ) {}
+
   /**
    * {@inheritdoc}
    */
@@ -35,7 +40,7 @@ class SwitcherNegotiator implements ThemeNegotiatorInterface
    */
   public function determineActiveTheme(RouteMatchInterface $route_match)
   {
-    // Return the actual theme name
-    return 'bccop';
+    // Return the site's default frontend theme
+    return $this->configFactory->get('system.theme')->get('default');
   }
 }

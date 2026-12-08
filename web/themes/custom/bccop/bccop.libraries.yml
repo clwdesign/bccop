@@ -1,0 +1,6 @@
+global-styling:
+  version: 1.0
+  css:
+    theme:
+      css/style.css: {}
+      css/local-tasks.css: {}

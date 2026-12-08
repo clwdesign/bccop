@@ -1,0 +1,56 @@
+/**
+ * @file
+ * Admin UI elements shown in the front-end theme on webform submission pages:
+ * local tasks (primary and secondary tabs) and breadcrumbs.
+ *
+ * Webform submission pages use the front-end theme, so these admin elements
+ * appear here. Styled after Claro/Gin. Compiled to css/local-tasks.css.
+ */
+@reference "./tailwind.css";
+
+#block-bccop-primary-local-tasks > ul,
+#block-bccop-secondary-local-tasks > ul {
+  @apply mx-0 mt-0 mb-4 flex list-none flex-wrap p-0;
+}
+
+/* Primary tabs: underlined tab strip. */
+#block-bccop-primary-local-tasks > ul {
+  @apply border-b border-gray-300;
+}
+
+#block-bccop-primary-local-tasks > ul > li > a {
+  @apply -mb-px block border-b-[3px] border-transparent px-5 py-3 font-semibold text-gray-600 no-underline hover:bg-gray-100 hover:text-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700;
+}
+
+#block-bccop-primary-local-tasks > ul > li > a.is-active {
+  @apply border-blue-700 text-blue-700;
+}
+
+/* Secondary tabs: smaller pill buttons. */
+#block-bccop-secondary-local-tasks > ul {
+  @apply gap-2;
+}
+
+#block-bccop-secondary-local-tasks > ul > li > a {
+  @apply block rounded-full border border-gray-300 px-3.5 py-1.5 text-sm text-gray-600 no-underline hover:bg-gray-100 hover:text-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700;
+}
+
+#block-bccop-secondary-local-tasks > ul > li > a.is-active {
+  @apply border-blue-700 bg-blue-700 text-white hover:bg-blue-700 hover:text-white;
+}
+
+/* ------------------------------------------------------------------
+ * Breadcrumbs. Possibly temporary: remove this section if the
+ * breadcrumb block is taken off these pages.
+ * ------------------------------------------------------------------ */
+#block-bccop-breadcrumbs nav > ol {
+  @apply mx-0 mt-0 mb-4 flex list-none flex-wrap items-center p-0 text-sm text-gray-600;
+}
+
+#block-bccop-breadcrumbs nav > ol > li + li {
+  @apply before:mx-2 before:text-gray-400 before:content-['›'];
+}
+
+#block-bccop-breadcrumbs nav > ol > li > a {
+  @apply text-gray-600 no-underline hover:text-blue-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700;
+}
