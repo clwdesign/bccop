@@ -2,11 +2,12 @@
   "name": "bccop-theme",
   "private": true,
   "scripts": {
-    "build": "npm run copy:vendor && tailwindcss -i src/css/tailwind.css -o css/style.css --minify && tailwindcss -i src/css/local-tasks.css -o css/local-tasks.css --minify",
+    "build": "npm run copy:vendor && tailwindcss -i src/css/tailwind.css -o css/style.css --minify && tailwindcss -i src/css/local-tasks.css -o css/local-tasks.css --minify && tailwindcss -i src/css/print.css -o css/print.css --minify",
     "copy:vendor": "node scripts/copy-vendor.mjs",
-    "watch": "concurrently -n main,tabs \"npm:watch:main\" \"npm:watch:tabs\"",
+    "watch": "concurrently -n main,tabs,print \"npm:watch:main\" \"npm:watch:tabs\" \"npm:watch:print\"",
     "watch:main": "tailwindcss -i src/css/tailwind.css -o css/style.css --watch",
-    "watch:tabs": "tailwindcss -i src/css/local-tasks.css -o css/local-tasks.css --watch"
+    "watch:tabs": "tailwindcss -i src/css/local-tasks.css -o css/local-tasks.css --watch",
+    "watch:print": "tailwindcss -i src/css/print.css -o css/print.css --watch"
   },
   "devDependencies": {
     "@tailwindcss/cli": "4.3.5",

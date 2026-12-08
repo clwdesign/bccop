@@ -5,6 +5,12 @@ global-styling:
       css/style.css: {}
       css/local-tasks.css: {}
 
+print:
+  version: 1.0
+  css:
+    theme:
+      css/print.css: {}
+
 flowbite:
   version: 4.0.2
   js:

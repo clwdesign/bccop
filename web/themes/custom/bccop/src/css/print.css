@@ -1,0 +1,46 @@
+/**
+ * @file
+ * Print styles for Entity Print PDFs (webform submissions etc.).
+ *
+ * Rendered by Dompdf, which does NOT support @layer, oklch() colours,
+ * flexbox or grid. So:
+ * - Colours used here are redefined as hex in the @theme inline block
+ *   below; add any new colour there before using it.
+ * - Avoid flex/grid utilities; use block, inline-block, tables or floats.
+ * - Set border widths explicitly per side (there is no Tailwind preflight
+ *   in the PDF, so unset sides default to "medium").
+ * Compiled to css/print.css; loaded via `entity_print: all` in bccop.info.yml.
+ */
+@reference "./tailwind.css";
+
+@theme inline {
+  --spacing: 0.25rem;
+  --color-gray-200: #e5e7eb;
+  --color-gray-500: #6b7280;
+  --color-gray-700: #374151;
+  --color-gray-900: #111827;
+}
+
+.page {
+  @apply text-sm text-gray-700;
+}
+
+.page .webform-entity-print-header h1 {
+  @apply mt-0 mb-4 border-0 border-b-2 border-solid border-gray-900 pb-2 text-2xl font-bold text-gray-900;
+}
+
+.page details {
+  @apply my-4 border border-solid border-gray-200 p-0;
+}
+
+.page summary {
+  @apply bg-gray-200 px-3 py-2 text-base font-bold text-gray-900;
+}
+
+.page .form-item {
+  @apply mx-3 my-3;
+}
+
+.page label {
+  @apply mb-1 block text-xs font-bold uppercase tracking-wide text-gray-500;
+}

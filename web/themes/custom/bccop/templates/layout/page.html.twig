@@ -63,11 +63,6 @@
 
     <div class="layout-content">
       {{ page.content }}
-
-      {# TEST: Flowbite component examples (admins only). Remove when done. #}
-      {% if is_admin %}
-        {% include '@bccop/includes/flowbite-examples.html.twig' %}
-      {% endif %}
     </div>{# /.layout-content #}
 
     {% if page.sidebar_first %}

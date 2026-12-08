@@ -6,3 +6,5 @@ base theme: stable9
 libraries:
   - bccop/global-styling
   - bccop/flowbite
+entity_print:
+  all: 'bccop/print'
