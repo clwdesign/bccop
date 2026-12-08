@@ -25,6 +25,7 @@
         "drupal/better_exposed_filters": "^7.2",
         "drupal/captcha": "^2.0",
         "drupal/civicrm_drush": "^4.0",
+        "drupal/content_access": "^2.1",
         "drupal/core-composer-scaffold": "^11.4",
         "drupal/core-project-message": "^11.4",
         "drupal/core-recipe-unpack": "^11.4",

@@ -4,3 +4,11 @@ global-styling:
     theme:
       css/style.css: {}
       css/local-tasks.css: {}
+
+flowbite:
+  version: 4.0.2
+  js:
+    js/vendor/flowbite.min.js: { minified: true }
+    js/flowbite-drupal.js: {}
+  dependencies:
+    - core/drupal

@@ -4,10 +4,14 @@
  * Compiled to css/style.css. Do not edit css/style.css directly.
  */
 @import "tailwindcss";
+@import "flowbite/src/themes/default";
+@plugin "flowbite/plugin";
 
 /* The theme folder (templates, .theme) is scanned automatically.
    Also scan custom modules, which add classes from PHP. */
 @source "../../../../../modules/custom";
+/* Flowbite's JS adds classes at runtime; scan it so they are generated. */
+@source "../../node_modules/flowbite";
 
 @theme {
   /* Design tokens (brand colours, fonts) go here, e.g.:
