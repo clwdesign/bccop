@@ -1,0 +1,5 @@
+entity.bccop_certification.collection:
+  title: 'BCCOP Certifications Listing'
+  route_name: entity.bccop_certification.collection
+  description: 'List BCCOP Certifications'
+  weight: 10

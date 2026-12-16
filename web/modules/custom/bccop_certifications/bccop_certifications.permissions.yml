@@ -1,0 +1,15 @@
+view bccop_certification entity:
+  title: 'View all BCCOP Certification entities'
+view own bccop_certification entity:
+  title: 'View own BCCOP Certification entity'
+add bccop_certification entity:
+  title: 'Add BCCOP Certification entity'
+edit bccop_certification entity:
+  title: 'Edit BCCOP Certification entity'
+edit own bccop_certification entity:
+  title: 'Edit own BCCOP Certification entity'
+delete bccop_certification entity:
+  title: 'Delete BCCOP Certification entity'
+administer bccop_certification entity:
+  title: 'Administer BCCOP Certification entity'
+  restrict access: TRUE

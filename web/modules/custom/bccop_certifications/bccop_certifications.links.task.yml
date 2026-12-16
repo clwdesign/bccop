@@ -1,0 +1,20 @@
+bccop_certification.settings_tab:
+  route_name: bccop_certifications.bccop_certification_settings
+  title: Settings
+  base_route: bccop_certifications.bccop_certification_settings
+
+bccop_certification.view:
+  route_name: entity.bccop_certification.canonical
+  base_route: entity.bccop_certification.canonical
+  title: View
+
+bccop_certification.page_edit:
+  route_name: entity.bccop_certification.edit_form
+  base_route: entity.bccop_certification.canonical
+  title: Edit
+
+bccop_certification.delete_confirm:
+  route_name:  entity.bccop_certification.delete_form
+  base_route:  entity.bccop_certification.canonical
+  title: Delete
+  weight: 10
