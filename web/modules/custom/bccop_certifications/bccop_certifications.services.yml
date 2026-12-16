@@ -4,3 +4,11 @@ services:
     tags:
       # Attached to \Civi::dispatcher() by the civicrm module when CiviCRM boots.
       - { name: civicrm.event_subscriber }
+
+  Drupal\bccop_certifications\Verification\VerificationSync:
+    autowire: true
+
+  Drupal\bccop_certifications\EventSubscriber\ActiveYearSubscriber:
+    autowire: true
+    tags:
+      - { name: event_subscriber }

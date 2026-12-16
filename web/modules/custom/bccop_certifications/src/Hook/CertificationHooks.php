@@ -3,6 +3,7 @@
 namespace Drupal\bccop_certifications\Hook;
 
 use Drupal\bccop_certifications\BCCOPCertificationInterface;
+use Drupal\bccop_certifications\Verification\VerificationSync;
 use Drupal\civicrm\Civicrm;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Hook\Attribute\Hook;
@@ -17,6 +18,7 @@ class CertificationHooks {
     #[Autowire(service: 'civicrm')]
     protected Civicrm $civicrm,
     protected ConfigFactoryInterface $configFactory,
+    protected VerificationSync $verificationSync,
   ) {}
 
   /**
@@ -61,6 +63,25 @@ class CertificationHooks {
       ->addWhere('id', '=', $contact_id)
       ->execute()
       ->first()['display_name'] ?? NULL;
+  }
+
+  /**
+   * Implements hook_ENTITY_TYPE_insert/update/delete() for bccop_certification.
+   *
+   * Copies "verification needed" to the CiviCRM organization (and to the
+   * previous organization if a certification was moved).
+   */
+  #[Hook('bccop_certification_insert')]
+  #[Hook('bccop_certification_update')]
+  #[Hook('bccop_certification_delete')]
+  public function syncVerificationFlag(BCCOPCertificationInterface $certification): void {
+    $organization_ids = [(int) $certification->get('organization_id')->value];
+    if ($original = $certification->getOriginal()) {
+      $organization_ids[] = (int) $original->get('organization_id')->value;
+    }
+    foreach (array_unique(array_filter($organization_ids)) as $organization_id) {
+      $this->verificationSync->syncOrganization($organization_id);
+    }
   }
 
 }

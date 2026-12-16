@@ -2,7 +2,9 @@
 
 namespace Drupal\bccop_certifications\EventSubscriber;
 
+use Civi\Afform\Event\AfformSubmitEvent;
 use Civi\Core\Event\GenericHookEvent;
+use Drupal\bccop_certifications\Verification\VerificationSync;
 use Drupal\Core\Session\AccountProxyInterface;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
 use Drupal\Core\Url;
@@ -17,6 +19,7 @@ final class CivicrmEventSubscriber implements EventSubscriberInterface {
 
   public function __construct(
     protected AccountProxyInterface $currentUser,
+    protected VerificationSync $verificationSync,
   ) {}
 
   /**
@@ -25,6 +28,11 @@ final class CivicrmEventSubscriber implements EventSubscriberInterface {
   public static function getSubscribedEvents(): array {
     return [
       'hook_civicrm_summaryActions' => 'onSummaryActions',
+      // CiviCRM saves the form's records at priority 0.
+      'civi.afform.submit' => [
+        ['onOrganizationFormSubmitBefore', 5],
+        ['onOrganizationFormSubmitAfter', -10],
+      ],
     ];
   }
 
@@ -57,6 +65,52 @@ final class CivicrmEventSubscriber implements EventSubscriberInterface {
       'href' => Url::fromRoute('bccop_certifications.create_for_organization', ['contact_id' => $contact_id])->toString(),
       'icon' => 'crm-i fa-certificate',
     ];
+  }
+
+  /**
+   * Organization form, before saving: keeps "Changes verified by" only if needed.
+   *
+   * Checked against the certification itself, not the copied flag, so a
+   * hand-crafted submission can't set it.
+   */
+  public function onOrganizationFormSubmitBefore(AfformSubmitEvent $event): void {
+    if (!$this->isOrganizationForm($event)) {
+      return;
+    }
+    $records = $event->getRecords();
+    foreach ($records as &$record) {
+      if (!$this->verificationSync->isVerificationNeeded((int) ($record['fields']['id'] ?? 0))) {
+        unset($record['fields'][VerificationSync::VERIFIED_BY_FIELD]);
+      }
+    }
+    unset($record);
+    $event->setRecords($records);
+  }
+
+  /**
+   * Organization form, after saving: a filled-in "Changes verified by" marks
+   * the active-year certification as member-verified.
+   */
+  public function onOrganizationFormSubmitAfter(AfformSubmitEvent $event): void {
+    if (!$this->isOrganizationForm($event)) {
+      return;
+    }
+    foreach ($event->getRecords() as $index => $record) {
+      $organization_id = (int) $event->getEntityId($index);
+      $verified_by = trim((string) ($record['fields'][VerificationSync::VERIFIED_BY_FIELD] ?? ''));
+      // No ID means CiviCRM didn't save the organization; leave it unverified.
+      if ($organization_id && $verified_by !== '') {
+        $this->verificationSync->markVerified($organization_id);
+      }
+    }
+  }
+
+  /**
+   * Whether the event is the Organization entity of the "Organization" form.
+   */
+  private function isOrganizationForm(AfformSubmitEvent $event): bool {
+    return ($event->getAfform()['name'] ?? NULL) === 'afformOrganization'
+      && $event->getEntityName() === 'Organization1';
   }
 
 }
