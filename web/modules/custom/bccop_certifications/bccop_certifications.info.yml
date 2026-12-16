@@ -1,7 +1,9 @@
 name: 'BCCOP Certifications'
 type: module
-description: 'Certifications and related functioniality for BCCOP.'
+description: 'Certifications and related functionality for BCCOP.'
 package: 'Weaver'
+configure: bccop_certifications.module_settings_page
 core_version_requirement: ^11.3
 dependencies:
   - civicrm:civicrm
+  - webform:webform

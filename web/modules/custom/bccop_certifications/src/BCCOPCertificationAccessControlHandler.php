@@ -2,10 +2,8 @@
 
 namespace Drupal\bccop_certifications;
 
-use Drupal\Core\Access\AccessResult;
-use Drupal\Core\Entity\EntityAccessControlHandler;
-use Drupal\Core\Entity\EntityInterface;
-use Drupal\Core\Session\AccountInterface;
+use Drupal\Core\Field\FieldDefinitionInterface;
+use Drupal\Core\Field\FieldItemListInterface;
 
 /**
  * Access controller for the bccop_certification entity.
@@ -59,6 +57,36 @@ class BCCOPCertificationAccessControlHandler extends EntityAccessControlHandler 
    */
   protected function checkCreateAccess(AccountInterface $account, array $context, $entity_bundle = NULL) {
     return AccessResult::allowedIfHasPermission($account, 'add bccop_certification entity');
+  }
+
+  /**
+   * Fields only admins may change. Members still see them on the certification.
+   */
+  protected const ADMIN_ONLY_FIELDS = [
+    'uid',
+    'status',
+    'certification_year',
+    'submissions',
+    'forms_access',
+    'member_verified',
+    'manual_submission',
+    'package_sent',
+    'admin_processed',
+  ];
+
+  /**
+   * {@inheritdoc}
+   */
+  protected function checkFieldAccess($operation, FieldDefinitionInterface $field_definition, AccountInterface $account, ?FieldItemListInterface $items = NULL) {
+    if ($operation === 'edit' && in_array($field_definition->getName(), static::ADMIN_ONLY_FIELDS, TRUE)) {
+      // The admin permission isn't applied to fields automatically, so list it.
+      return AccessResult::allowedIfHasPermissions($account, [
+        'edit bccop_certification entity',
+        'administer bccop_certification entity',
+      ], 'OR');
+    }
+
+    return parent::checkFieldAccess($operation, $field_definition, $account, $items);
   }
 
 }

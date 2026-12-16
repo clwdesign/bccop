@@ -1,6 +1,5 @@
 bccop_certifications.bccop_certification_add:
-  route_name: bccop_certifications.bccop_certification_add
+  route_name: entity.bccop_certification.add_form
   title: 'Add BCCOP Certification'
   appears_on:
     - entity.bccop_certification.collection
-    - entity.bccop_certification.canonical

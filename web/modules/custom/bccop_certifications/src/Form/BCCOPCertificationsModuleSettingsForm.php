@@ -27,11 +27,17 @@ class BCCOPCertificationsModuleSettingsForm extends ConfigFormBase {
 
     $form['#tree'] = true;
 
+    // The number element checks #min, #max and #step on the server as well.
     $form['active_year'] = [
-      '#type' => 'textfield',
+      '#type' => 'number',
       '#title' => $this->t('Active certification year'),
       '#description' => $this->t('The year for which active registrations and renewals are open.'),
       '#default_value' => $config->get('active_year'),
+      '#required' => TRUE,
+      '#min' => 2026,
+      '#max' => 9999,
+      '#step' => 1,
+      '#size' => 4,
     ];
 
     return $form;
@@ -64,22 +70,6 @@ class BCCOPCertificationsModuleSettingsForm extends ConfigFormBase {
     $config->save();
 
     return parent::submitForm($form, $form_state);
-  }
-
-  /**
-   * {@inheritdoc}
-   */
-  public function validateForm(array &$form, FormStateInterface $form_state) {
-    parent::validateForm($form, $form_state);
-
-    $year = trim((string) $form_state->getValue('active_year'));
-    if (!preg_match('/^\d{4}$/', $year) || (int) $year < 2026) {
-      $form_state->setErrorByName('active_year', $this->t('The active certification year must be a four-digit year of 2026 or later, for example 2026.'));
-    }
-    else {
-      // Save the trimmed value, so " 2027 " is stored as "2027".
-      $form_state->setValue('active_year', $year);
-    }
   }
 
 }

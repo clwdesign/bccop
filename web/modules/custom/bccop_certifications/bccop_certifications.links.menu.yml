@@ -1,5 +1,25 @@
+bccop_certifications.admin_config:
+  title: 'BCCOP'
+  description: 'BCCOP settings.'
+  parent: system.admin_config
+  route_name: bccop_certifications.admin_config
+  weight: -10
+
+bccop_certifications.module_settings_page:
+  title: 'BCCOP Certification settings'
+  description: 'BCCOP Certifications module settings'
+  parent: bccop_certifications.admin_config
+  route_name: bccop_certifications.module_settings_page
+
+# Structure › BCCOP certifications / BCCOP certification fields
 entity.bccop_certification.collection:
-  title: 'BCCOP Certifications Listing'
+  title: 'BCCOP certifications'
+  description: 'List, add and edit BCCOP certifications.'
+  parent: system.admin_structure
   route_name: entity.bccop_certification.collection
-  description: 'List BCCOP Certifications'
-  weight: 10
+
+bccop_certifications.bccop_certification_settings:
+  title: 'BCCOP certification fields'
+  description: 'Manage fields, form and display for BCCOP certifications.'
+  parent: system.admin_structure
+  route_name: bccop_certifications.bccop_certification_settings

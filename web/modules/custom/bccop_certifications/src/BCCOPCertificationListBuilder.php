@@ -7,7 +7,7 @@ use Drupal\Core\Entity\EntityListBuilder;
 use Drupal\Core\Url;
 
 /**
- * Provides a list controller for pacs_period entity.
+ * Provides a list controller for bccop_certification entity.
  *
  * @ingroup bccop_certifications
  */
@@ -22,10 +22,9 @@ class BCCOPCertificationListBuilder extends EntityListBuilder {
    */
   public function render() {
     $build['description'] = [
-      '#markup' => $this->t('You can manage the fields on the <a href="@adminlink">BCCOP Certification admin page</a>.', array(
-        '@adminlink' => \Drupal::urlGenerator()
-          ->generateFromRoute('bccop_certifications.bccop_certification_settings'),
-      )),
+      '#markup' => $this->t('You can manage the fields on the <a href=":adminlink">BCCOP Certification admin page</a>.', [
+        ':adminlink' => Url::fromRoute('bccop_certifications.bccop_certification_settings')->toString(),
+      ]),
     ];
 
     $build += parent::render();
@@ -41,8 +40,8 @@ class BCCOPCertificationListBuilder extends EntityListBuilder {
    * and inserts the 'edit' and 'delete' links as defined for the entity type.
    */
   public function buildHeader() {
-    // $header['member'] = $this->t('Enterprise Name');
     $header['id'] = $this->t('BCCOP Certification ID');
+    $header['name'] = $this->t('Name');
     $header['certification_year'] = $this->t('Year');
 
     return $header + parent::buildHeader();
@@ -54,6 +53,7 @@ class BCCOPCertificationListBuilder extends EntityListBuilder {
   public function buildRow(EntityInterface $entity) {
     /* @var $entity \Drupal\bccop_certifications\Entity\BCCOPCertification */
     $row['id'] = $entity->id();
+    $row['name'] = $entity->get('name')->getString();
     $row['certification_year'] = $entity->get('certification_year')->getString();
 
     return $row + parent::buildRow($entity);

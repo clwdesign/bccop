@@ -21,18 +21,11 @@ class BCCOPCertificationForm extends ContentEntityForm {
    * {@inheritdoc}
    */
   public function buildForm(array $form, FormStateInterface $form_state) {
-    /* @var $entity \Drupal\bccop_certifications\Entity\BCCOPCertification */
-    $current_user = User::load(\Drupal::currentUser()->id());
-    
+    /* @var $entity \Drupal\bccop_certifications\Entity\BCCOPCertification */    
     $form = parent::buildForm($form, $form_state);
     $entity = $this->entity;
 
     $form['#attributes']['novalidate'] = TRUE;
-
-    // sets certification_year to collect only year
-    $form['certification_year']['widget'][0]['value']['#date_time_element'] = 'hidden';
-    $form['certification_year']['widget'][0]['value']['#date_date_format'] = 'Y';
-    $form['certification_year']['widget'][0]['value']['#date_date_element'] = 'year';
 
     $form['buttons_start'] = [
       '#markup' => '<div class="d-flex align-items-start justify-content-between flex-wrap">',
@@ -77,9 +70,8 @@ class BCCOPCertificationForm extends ContentEntityForm {
       '#weight' => -9997,
     ];
 
-    if ($current_user->hasPermission('edit bccop_certification entity') == FALSE) {
+    if ($this->currentUser()->hasPermission('edit bccop_certification entity') == FALSE) {
       $form['name']['#access'] = false;
-      $form['status']['#access'] = false;
 
       $form['actions']['submit']['#value'] = t('Save certification');
       $form['actions']['submit']['#attributes']['class'][] = 'btn-lg';
@@ -104,9 +96,9 @@ class BCCOPCertificationForm extends ContentEntityForm {
     $entity = $this->entity;
 
     if ($status == SAVED_UPDATED) {
-      $message = $this->t('The certification %feed has been updated.', ['%feed' => $entity->id()]);
+      $message = $this->t('The certification %feed has been updated.', ['%feed' => $entity->label()]);
     } else {
-      $message = t('The certification %feed has been added.', ['%feed' => $entity->id()]);
+      $message = $this->t('The certification %feed has been added.', ['%feed' => $entity->label()]);
     }
 
     $this->messenger()->addMessage($message);

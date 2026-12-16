@@ -4,49 +4,18 @@ bccop_certifications.module_settings_page:
     _form: '\Drupal\bccop_certifications\Form\BCCOPCertificationsModuleSettingsForm'
     _title: 'BCCOP Certifications module settings'
   requirements:
-    _permission: 'administer nodes'
+    _permission: 'administer bccop_certification entity'
 
-entity.bccop_certification.canonical:
-  path: '/certification/{bccop_certification}'
+bccop_certifications.admin_config:
+  path: '/admin/config/bccop'
   defaults:
-    _entity_view: 'bccop_certification'
-    _title: 'BCCOP Certification forms access page'
-  requirements:
-    _entity_access: 'bccop_certification.view'
-
-entity.bccop_certification.collection:
-  path: '/admin/bccop_certification/list'
-  defaults:
-    _entity_list: 'bccop_certification'
-    _title: 'BCCOP Certification list'
+    _controller: '\Drupal\system\Controller\SystemController::systemAdminMenuBlockPage'
+    _title: 'BCCOP'
   requirements:
     _permission: 'administer bccop_certification entity'
-bccop_certifications.bccop_certification_add:
-  path: '/admin/bccop_certification/add'
-  defaults:
-    _entity_form: bccop_certification.add
-    _title: 'Add BCCOP Certification'
-  requirements:
-    _entity_create_access: 'bccop_certification'
-
-entity.bccop_certification.edit_form:
-  path: '/admin/bccop_certification/{bccop_certification}/edit'
-  defaults:
-    _entity_form: bccop_certification.edit
-    _title: 'Edit BCCOP Certification'
-  requirements:
-    _entity_access: 'bccop_certification.update'
-
-entity.bccop_certification.delete_form:
-  path: '/admin/bccop_certification/{bccop_certification}/delete'
-  defaults:
-    _entity_form: bccop_certification.delete
-    _title: 'Delete BCCOP Certification'
-  requirements:
-    _entity_access: 'bccop_certification.delete'
 
 bccop_certifications.bccop_certification_settings:
-  path: 'admin/structure/bccop_certification  -settings'
+  path: '/admin/structure/bccop-certification-settings'
   defaults:
     _form: '\Drupal\bccop_certifications\Form\BCCOPCertificationSettingsForm'
     _title: 'BCCOP Certification settings'

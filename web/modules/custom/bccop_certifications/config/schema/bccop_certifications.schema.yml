@@ -1,0 +1,7 @@
+bccop_certifications.settings:
+  type: config_object
+  label: 'BCCOP Certifications settings'
+  mapping:
+    active_year:
+      type: integer
+      label: 'Active certification year'
