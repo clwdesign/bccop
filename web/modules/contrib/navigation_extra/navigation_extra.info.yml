@@ -1,0 +1,13 @@
+name: Navigation Extra
+description: Add extra features to Navigation
+package: Navigation
+configure: navigation_extra.settings
+core_version_requirement: ^10.3 || ^11 || ^12
+type: module
+dependencies:
+  - drupal:navigation
+
+# Information added by Drupal.org packaging script on 2026-09-28
+version: '1.0.6'
+project: 'navigation_extra'
+datestamp: 1790587407

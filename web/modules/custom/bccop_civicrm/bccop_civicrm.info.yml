@@ -1,0 +1,7 @@
+name: 'BCCOP CiviCRM'
+type: module
+description: 'CiviCRM customisations for BCCOP: Organization form handling and unique BCCOP Member IDs.'
+package: 'Weaver'
+core_version_requirement: ^11.3
+dependencies:
+  - civicrm:civicrm

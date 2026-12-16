@@ -1,0 +1,318 @@
+navigation_extra.icon:
+  type: mapping
+  label: 'Icon definition'
+  nullable: true
+  mapping:
+    target_id:
+      type: string
+      label: 'Icon Full ID'
+    settings:
+      type: sequence
+      label: 'Icon extractor settings'
+      sequence:
+        type: ui_icons.icon_pack_options.[%key]
+
+navigation_extra.settings:
+  type: config_object
+  label: 'Navigation extra settings'
+  mapping:
+    plugins:
+      type: sequence
+      label: 'Plugin settings'
+      sequence:
+        type: navigation_extra.plugin.[%key]
+
+navigation_extra.plugin:
+  type: mapping
+  mapping:
+    enabled:
+      type: boolean
+      label: 'Enable'
+    weight:
+      type: integer
+      label: 'Weight'
+    icon:
+      type: navigation_extra.icon
+
+navigation_extra.recent_items:
+  type: mapping
+  label: 'Recent items'
+  mapping:
+    number_of_items:
+      type: integer
+      label: 'Number of items'
+    hide_empty_list:
+      type: boolean
+      label: 'Hide empty list'
+    mode:
+      type: string
+      label: 'Items to show'
+    link:
+      type: string
+      label: 'link'
+
+navigation_extra.collections:
+  type: sequence
+  label: 'Collections'
+  sequence:
+    type: navigation_extra.collection
+
+navigation_extra.collection:
+  type: mapping
+  label: 'Collection'
+  mapping:
+    label:
+      type: string
+      label: 'Label'
+    collections:
+      type: navigation_extra.collections
+    items:
+      type: sequence
+      label: 'Items'
+      sequence:
+        type: string
+
+navigation_extra.create_items:
+  type: mapping
+  label: 'Create items'
+  mapping:
+    hide_from_navigation_create:
+      type: boolean
+      label: 'Hide from create new content menu'
+    show_create_new_links:
+      type: boolean
+      label: 'Show create new content links'
+    navigation_create_collections:
+      type: boolean
+      label: 'Use collections in create new content menu'
+
+navigation_extra.plugin.common:
+  type: navigation_extra.plugin
+  mapping:
+    group_collections:
+      type: string
+      label: 'Group collections'
+    hide_empty_collections:
+      type: boolean
+      label: 'Hide empty collections'
+    hide_add_new_content:
+      type: boolean
+      label: 'Hide the add new content item'
+    generate_overview_links:
+      type: boolean
+      label: 'Generate overview links'
+
+navigation_extra.plugin.blocks:
+  type: navigation_extra.plugin
+  mapping:
+    hide_core_link:
+      type: boolean
+      label: 'Hide core link'
+    position:
+      type: string
+      label: 'Position'
+    navigation_safe_block_ids:
+      type: string
+      label: 'Navigation safe block ids'
+    hidden_navigation_safe_block_ids:
+      type: string
+      label: 'Hidden navigation safe block ids'
+
+navigation_extra.plugin.content:
+  type: navigation_extra.plugin
+  mapping:
+    recent_items:
+      type: navigation_extra.recent_items
+    collections:
+      type: navigation_extra.collections
+    create_items:
+      type: navigation_extra.create_items
+
+navigation_extra.plugin.files:
+  type: navigation_extra.plugin
+  mapping:
+    hide_core_link:
+      type: boolean
+      label: 'Hide core link'
+    show_in_media:
+      type: boolean
+      label: 'Show files in media'
+
+navigation_extra.plugin.media:
+  type: navigation_extra.plugin
+  mapping:
+    collections:
+      type: navigation_extra.collections
+    link_media_library:
+      type: boolean
+      label: 'Link to media library'
+    create_items:
+      type: navigation_extra.create_items
+
+navigation_extra.plugin.taxonomies:
+  type: navigation_extra.plugin
+  mapping:
+    collections:
+      type: navigation_extra.collections
+    create_items:
+      type: navigation_extra.create_items
+
+navigation_extra.plugin.users:
+  type: navigation_extra.plugin
+  mapping:
+    collections:
+      type: navigation_extra.collections
+    roles:
+      type: boolean
+      label: 'Show role items'
+    roles_to_hide:
+      type: sequence
+      label: 'Roles to hide'
+      sequence:
+        label: 'Role'
+        type: integer
+    people:
+      type: string
+      label: 'People item'
+    add_new_user:
+      type: string
+      label: 'Add new user item'
+
+navigation_extra.plugin.tools:
+  type: navigation_extra.plugin
+  mapping:
+    navigation_extra_tools:
+      type: mapping
+      label: 'Navigation extra tools'
+      mapping:
+        position:
+          type: string
+          label: 'Position'
+        group:
+          type: boolean
+          label: 'Group under Tools'
+    devel:
+      type: mapping
+      label: 'Devel'
+      mapping:
+        position:
+          type: string
+          label: 'Position'
+        group:
+          type: boolean
+          label: 'Group under Development'
+
+navigation_extra.plugin.forms:
+  type: navigation_extra.plugin
+  mapping:
+    webform:
+      type: mapping
+      label: 'Webform'
+      mapping:
+        enable:
+          type: boolean
+          label: 'Add webform links'
+        link_to_results:
+          type: boolean
+          label: 'Link to webform results'
+    contact:
+      type: mapping
+      label: 'Contact'
+      mapping:
+        enable:
+          type: boolean
+          label: 'Add contact form links'
+
+navigation_extra.plugin.local_tasks:
+  type: navigation_extra.plugin
+
+navigation_extra.plugin.version:
+  type: navigation_extra.plugin
+  mapping:
+    source:
+      type: mapping
+      label: 'Source'
+      mapping:
+        provider:
+          type: string
+          label: 'Provider'
+        module:
+          type: string
+          label: 'Module'
+        file:
+          type: string
+          label: 'File'
+        env:
+          type: string
+          label: 'Environment variable'
+        pattern:
+          type: string
+          label: 'Pattern'
+        format:
+          type: string
+          label: 'Format'
+    output:
+      type: mapping
+      label: 'Output'
+      mapping:
+        title:
+          type: string
+          label: 'Title format'
+        placement:
+          type: string
+          label: 'Placement'
+        description:
+          type: string
+          label: 'Description format'
+        url:
+          type: string
+          label: 'URL'
+        link_logo:
+          type: boolean
+          label: 'Link logo'
+        updates:
+          type: boolean
+          label: 'Show updates'
+    environments:
+      type: sequence
+      label: 'Environments'
+      sequence:
+        type: mapping
+        mapping:
+          name:
+            type: string
+            label: 'Name'
+          color:
+            type: string
+            label: 'Color'
+          background:
+            type: string
+            label: 'Background'
+          source:
+            type: mapping
+            label: 'Source'
+            mapping:
+              provider:
+                type: string
+                label: 'Provider'
+              env:
+                type: string
+                label: 'Environment variable'
+              header:
+                type: string
+                label: 'Header'
+              pattern:
+                type: string
+                label: 'Pattern'
+
+block.settings.navigation_extra_local_tasks:
+  type: block.settings.local_tasks_block
+  label: 'Navigation Extra local tasks block'
+  mapping:
+    icon:
+      type: navigation_extra.icon
+      label: 'Icon'
+
+block.settings.navigation_extra_version:
+  type: block_settings
+  label: 'Navigation Extra version block'

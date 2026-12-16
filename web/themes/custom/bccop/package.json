@@ -2,12 +2,13 @@
   "name": "bccop-theme",
   "private": true,
   "scripts": {
-    "build": "npm run copy:vendor && tailwindcss -i src/css/tailwind.css -o css/style.css --minify && tailwindcss -i src/css/local-tasks.css -o css/local-tasks.css --minify && tailwindcss -i src/css/print.css -o css/print.css --minify",
+    "build": "npm run copy:vendor && tailwindcss -i src/css/tailwind.css -o css/style.css --minify && tailwindcss -i src/css/local-tasks.css -o css/local-tasks.css --minify && tailwindcss -i src/css/print.css -o css/print.css --minify && tailwindcss -i src/css/forms.css -o css/forms.css --minify",
     "copy:vendor": "node scripts/copy-vendor.mjs",
-    "watch": "concurrently -n main,tabs,print \"npm:watch:main\" \"npm:watch:tabs\" \"npm:watch:print\"",
+    "watch": "concurrently -n main,tabs,print,forms \"npm:watch:main\" \"npm:watch:tabs\" \"npm:watch:print\" \"npm:watch:forms\"",
     "watch:main": "tailwindcss -i src/css/tailwind.css -o css/style.css --watch",
     "watch:tabs": "tailwindcss -i src/css/local-tasks.css -o css/local-tasks.css --watch",
-    "watch:print": "tailwindcss -i src/css/print.css -o css/print.css --watch"
+    "watch:print": "tailwindcss -i src/css/print.css -o css/print.css --watch",
+    "watch:forms": "tailwindcss -i src/css/forms.css -o css/forms.css --watch"
   },
   "devDependencies": {
     "@tailwindcss/cli": "4.3.5",

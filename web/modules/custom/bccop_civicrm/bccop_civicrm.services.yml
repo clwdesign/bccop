@@ -1,0 +1,5 @@
+services:
+  Drupal\bccop_civicrm\EventSubscriber\CivicrmEventSubscriber:
+    tags:
+      # Attached to \Civi::dispatcher() by the civicrm module when CiviCRM boots.
+      - { name: civicrm.event_subscriber }

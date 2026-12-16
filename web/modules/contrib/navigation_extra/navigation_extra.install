@@ -1,0 +1,60 @@
+<?php
+
+/**
+ * @file
+ * Install, update and uninstall functions for the navigation_extra module.
+ */
+
+/**
+ * Re-save config for correct data types.
+ */
+function navigation_extra_update_10001(&$sandbox) {
+  $config = \Drupal::configFactory()->getEditable('navigation_extra.settings');
+
+  $boolean_options = [
+    'plugins.tools.enabled',
+    'plugins.tools.navigation_extra_tools.group',
+    'plugins.common.generate_overview_links',
+    'plugins.forms.enabled',
+    'plugins.forms.webform.enable',
+    'plugins.forms.webform.link_to_results',
+    'plugins.local_tasks.enabled',
+    'plugins.version.enabled',
+    'plugins.version.output.updates',
+    'plugins.content.recent_items.hide_empty_list',
+  ];
+
+  foreach ($boolean_options as $boolean_option) {
+    $config->set($boolean_option, (bool) $config->get($boolean_option));
+  }
+
+  $integer_options = [
+    'plugins.forms.weight',
+    'plugins.local_tasks.weight',
+  ];
+
+  foreach ($integer_options as $integer_option) {
+    $config->set($integer_option, (int) $config->get($integer_option));
+  }
+
+  $config->save();
+}
+
+/**
+ * Removes obsolete settings for development tools.
+ */
+function navigation_extra_update_10002(&$sandbox) {
+  $config = \Drupal::configFactory()->getEditable('navigation_extra.settings');
+  $config->clear('plugins.tools');
+  $config->save();
+}
+
+/**
+ * Removes the obsolete replace-logo and override-max-menu-depth setting.
+ */
+function navigation_extra_update_10003(&$sandbox) {
+  $config = \Drupal::configFactory()->getEditable('navigation_extra.settings');
+  $config->clear('plugins.version.output.replace_logo');
+  $config->clear('plugins.common.override_max_menu_depth');
+  $config->save();
+}

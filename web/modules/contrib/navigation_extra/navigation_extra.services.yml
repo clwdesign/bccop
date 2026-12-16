@@ -1,0 +1,11 @@
+services:
+  _defaults:
+    autowire: true
+    autoconfigure: true
+
+  navigation_extra.manager:
+    class: Drupal\navigation_extra\NavigationExtraPluginManager
+  Drupal\navigation_extra\NavigationExtraPluginManagerInterface: '@navigation_extra.manager'
+
+  Drupal\navigation_extra\Hook\NavigationExtraHooks:
+    class: Drupal\navigation_extra\Hook\NavigationExtraHooks

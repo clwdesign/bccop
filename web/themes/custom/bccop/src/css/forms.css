@@ -1,0 +1,166 @@
+/**
+ * @file
+ * Basic form styling for all front-end forms: Drupal core, Webform and CiviCRM.
+ *
+ * Drupal and Webform forms are styled through Drupal's own form classes.
+ * CiviCRM forms are styled by CiviCRM's RiverLea theme, so they are matched by
+ * setting its CSS variables (last section). Compiled to css/forms.css.
+ */
+@reference "./tailwind.css";
+
+/* In the components layer so utility classes in markup can override it. */
+@layer components {
+  /* Form items and labels. */
+  .form-item,
+  .form-wrapper > fieldset {
+    @apply mb-5;
+  }
+
+  .form-item label,
+  .form-item__label {
+    @apply mb-1.5 block text-sm font-medium text-heading;
+  }
+
+  .form-required {
+    @apply after:ml-1 after:text-fg-danger after:content-['*'];
+  }
+
+  .form-item .description,
+  .webform-required {
+    @apply mt-1.5 max-w-xl text-sm text-body-subtle;
+  }
+
+  .form-item .description a {
+    @apply text-fg-brand underline hover:no-underline;
+  }
+
+  /* Text fields, selects and textareas. */
+  .form-text,
+  .form-email,
+  .form-tel,
+  .form-url,
+  .form-number,
+  .form-search,
+  .form-date,
+  .form-time,
+  .form-select,
+  .form-textarea {
+    @apply w-full max-w-xl rounded-sm border border-gray-300 bg-white px-3 py-2 text-base text-heading shadow-xs placeholder:text-body-subtle focus:border-brand focus:ring-1 focus:ring-brand;
+  }
+
+  .form-number,
+  .form-date,
+  .form-time {
+    @apply w-auto;
+  }
+
+  .form-file {
+    @apply max-w-xl cursor-pointer rounded-sm border border-gray-300 text-sm text-body;
+  }
+
+  :is(.form-text, .form-email, .form-tel, .form-url, .form-number, .form-search, .form-date, .form-time, .form-select, .form-textarea):disabled {
+    @apply cursor-not-allowed bg-disabled text-fg-disabled;
+  }
+
+  /* Checkboxes and radios: label beside the control. */
+  .form-checkbox,
+  .form-radio {
+    @apply size-4 border border-gray-400 bg-white align-middle text-brand focus:ring-2 focus:ring-brand-medium;
+  }
+
+  .form-checkbox {
+    @apply rounded-xs;
+  }
+
+  .form-radio {
+    @apply rounded-full;
+  }
+
+  .form-type-checkbox,
+  .form-type-radio {
+    @apply mb-2;
+  }
+
+  .form-item :is(.form-checkbox, .form-radio) + label,
+  .form-item label.option {
+    @apply mb-0 ml-1.5 inline align-middle font-normal;
+  }
+
+  /* Groups. */
+  form fieldset:not(.crm-container *) {
+    @apply mb-5;
+  }
+
+  form fieldset:not(.crm-container *) > legend {
+    @apply mb-2 text-sm font-medium text-heading;
+  }
+
+  form details:not(.crm-container *) {
+    @apply mb-5 max-w-3xl rounded-sm border border-gray-200 px-4 py-3;
+  }
+
+  form details:not(.crm-container *) > summary {
+    @apply cursor-pointer font-medium text-heading;
+  }
+
+  form details[open]:not(.crm-container *) > summary {
+    @apply mb-4;
+  }
+
+  /* Errors. */
+  .form-item .error {
+    @apply border-danger focus:border-danger focus:ring-danger;
+  }
+
+  .form-item--error-message {
+    @apply mt-1.5 text-sm text-fg-danger;
+  }
+
+  /* Buttons: solid by default, outlined for secondary actions. */
+  .form-actions {
+    @apply mt-6 flex flex-wrap items-center gap-3;
+  }
+
+  .button {
+    @apply inline-block cursor-pointer rounded-sm border border-brand bg-brand px-4 py-2 text-sm font-medium text-white no-underline shadow-xs hover:border-brand-strong hover:bg-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .button:is(.btn-outline-blue, .webform-button--draft, .webform-button--previous, .webform-button--reset) {
+    @apply bg-white text-fg-brand hover:border-brand hover:bg-brand-softer;
+  }
+
+  .button--danger {
+    @apply border-danger bg-danger hover:border-danger-strong hover:bg-danger-strong;
+  }
+}
+
+/* CiviCRM (RiverLea) forms: match the styles above through its variables. */
+.crm-container {
+  --crm-input-border-color: var(--color-gray-300);
+  --crm-input-border: 1px solid var(--color-gray-300);
+  --crm-input-border-radius: var(--radius-sm);
+  --crm-input-box-shadow: var(--shadow-xs);
+  --crm-input-padding: --spacing(2) --spacing(3);
+  --crm-input-height: --spacing(10);
+  --crm-input-font-size: var(--text-base);
+  --crm-input-width: min(100%, var(--container-xl));
+  --crm-input-label-weight: var(--font-weight-medium);
+  --crm-input-label-size: var(--text-sm);
+  --crm-focus-color: var(--color-brand);
+  --crm-primary-color: var(--color-brand);
+  --crm-primary-hover-color: var(--color-brand-strong);
+  --crm-btn-radius: var(--radius-sm);
+  --crm-btn-padding-block: --spacing(2);
+  --crm-btn-padding-inline: --spacing(4);
+}
+
+/* Space out FormBuilder fields. */
+.crm-container af-field:not(.af-layout-inline af-field) {
+  @apply mb-4 block;
+}
+
+/* RiverLea makes CiviCRM blocks fill the screen, which pushes the Save button
+   on the account page's profile tab out of view. */
+.civicrm-user-profile #crm-container {
+  @apply min-h-0;
+}

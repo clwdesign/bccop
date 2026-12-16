@@ -1,0 +1,7 @@
+navigation_extra.settings:
+  path: '/admin/config/user-interface/navigation/extra'
+  defaults:
+    _title: 'Navigation Settings - Extra'
+    _form: 'Drupal\navigation_extra\Form\SettingsForm'
+  requirements:
+    _permission: 'administer site configuration'

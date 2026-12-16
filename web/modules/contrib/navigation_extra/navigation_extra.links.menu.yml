@@ -1,0 +1,5 @@
+navigation_extra.settings:
+  title: 'Navigation Settings - Extra'
+  route_name: navigation_extra.settings
+  menu_name: admin
+  parent: navigation.settings

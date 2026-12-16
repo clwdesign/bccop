@@ -3,6 +3,7 @@ global-styling:
   css:
     theme:
       css/style.css: {}
+      css/forms.css: {}
       css/local-tasks.css: {}
 
 print:

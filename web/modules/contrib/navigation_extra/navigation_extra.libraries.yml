@@ -1,0 +1,15 @@
+navigation_extra:
+  css:
+    theme:
+      assets/css/navigation_extra.css: {}
+
+navigation_extra_version:
+  js:
+    assets/js/navigation_extra_version.js: {}
+  css:
+    theme:
+      assets/css/navigation_extra_version.css: {}
+  dependencies:
+    - core/drupal
+    - core/once
+    - core/drupalSettings

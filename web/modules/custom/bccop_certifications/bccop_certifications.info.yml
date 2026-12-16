@@ -1,0 +1,7 @@
+name: 'BCCOP Certifications'
+type: module
+description: 'Certifications and related functioniality for BCCOP.'
+package: 'Weaver'
+core_version_requirement: ^11.3
+dependencies:
+  - civicrm:civicrm

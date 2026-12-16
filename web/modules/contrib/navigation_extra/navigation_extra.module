@@ -1,0 +1,108 @@
+<?php
+
+/**
+ * @file
+ * Primary module hooks for navigation module.
+ */
+
+use Drupal\Core\Hook\Attribute\LegacyHook;
+use Drupal\Core\Routing\RouteMatchInterface;
+use Drupal\navigation_extra\Hook\NavigationExtraHooks;
+
+/**
+ * Implements hook_help().
+ */
+#[LegacyHook]
+function navigation_extra_help($route_name, RouteMatchInterface $route_match): string {
+  return \Drupal::service('navigation_extra.hooks')->help($route_name, $route_match);
+}
+
+/**
+ * Implements hook_module_implements_alter().
+ */
+function navigation_extra_module_implements_alter(&$implementations, $hook): void {
+
+  // Only consider implementations we deal with.
+  if (!isset($implementations['navigation_extra'])) {
+    return;
+  }
+
+  if ($hook == 'plugin_filter_block__layout_builder_alter') {
+    // We take over the core navigation module hook implementation for this one.
+    unset($implementations['navigation']);
+    return;
+  }
+
+  // We need to run last...
+  $settings = $implementations['navigation_extra'];
+  unset($implementations['navigation_extra']);
+  $implementations['navigation_extra'] = $settings;
+}
+
+/**
+ * Implements hook_plugin_filter_TYPE__CONSUMER_alter().
+ */
+#[LegacyHook]
+function navigation_extra_plugin_filter_block__layout_builder_alter(array &$definitions, array $extra): void {
+  \Drupal::service(NavigationExtraHooks::class)->pluginFilterBlockLayoutBuilderAlter($definitions, $extra);
+}
+
+/**
+ * Implements hook_block_alter().
+ */
+#[LegacyHook]
+function navigation_extra_block_alter(&$definitions): void {
+  \Drupal::service(NavigationExtraHooks::class)->blockAlter($definitions);
+}
+
+/**
+ * Implements hook_page_attachments().
+ */
+#[LegacyHook]
+function navigation_extra_page_attachments(&$page): void {
+  \Drupal::service(NavigationExtraHooks::class)->pageAttachments($page);
+}
+
+/**
+ * Implements hook_menu_links_discovered_alter().
+ */
+#[LegacyHook]
+function navigation_extra_menu_links_discovered_alter(&$links): void {
+  \Drupal::service(NavigationExtraHooks::class)->menuLinksDiscoveredAlter($links);
+}
+
+/**
+ * Implements hook_preprocess_menu().
+ */
+#[LegacyHook]
+function navigation_extra_preprocess_menu(&$variables): void {
+  \Drupal::service(NavigationExtraHooks::class)->preprocessMenu($variables);
+}
+
+/**
+ * Implements hook_element_info_alter().
+ */
+#[LegacyHook]
+function navigation_extra_element_info_alter(&$types): void {
+  \Drupal::service(NavigationExtraHooks::class)->elementInfoAlter($types);
+}
+
+/**
+ * Returns whether the icon selection is supported or not.
+ *
+ * @return bool
+ *   Whether the icon selection is supported.
+ */
+function navigation_extra__support_icon_selection(): bool {
+  $currentVersion = \Drupal::VERSION;
+  $minimalVersion = '11.2';
+
+  // Normalize the version string when it's a dev version to the first point
+  // release of that minor. E.g. 10.2.x-dev and 10.2-dev both translate to
+  // 10.2.0.
+  $normalizedVersion = str_ends_with($currentVersion, '-dev') ? str_replace(['.x-dev', '-dev'], '.0', $currentVersion) : $currentVersion;
+
+  $versionSupported = (bool) version_compare($normalizedVersion, $minimalVersion, '>=');
+
+  return ($versionSupported && \Drupal::moduleHandler()->moduleExists('ui_icons'));
+}

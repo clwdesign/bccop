@@ -1,0 +1,14 @@
+navigation.settings:
+  route_name: 'navigation.settings'
+  title: 'Settings'
+  base_route: navigation.settings
+
+navigation_block.admin_display:
+  route_name: layout_builder.navigation.view
+  title: 'Blocks'
+  base_route: navigation.settings
+
+navigation_extra.settings:
+  route_name: 'navigation_extra.settings'
+  title: 'Extra'
+  base_route: navigation.settings
