@@ -23,9 +23,9 @@ class BCCOPCertificationsModuleSettingsForm extends ConfigFormBase {
   public function buildForm(array $form, FormStateInterface $form_state) {
 
     $form = parent::buildForm($form, $form_state);
-        $config = $this->config('bccop_certifications.settings');
+    $config = $this->config('bccop_certifications.settings');
 
-    $form['#tree'] = FALSE;
+    $form['#tree'] = true;
 
     $form['active_year'] = [
       '#type' => 'textfield',
@@ -51,6 +51,11 @@ class BCCOPCertificationsModuleSettingsForm extends ConfigFormBase {
    */
   public function submitForm(array &$form, FormStateInterface $form_state) {
     $config = $this->config('bccop_certifications.settings');
+
+    $values = $form_state->getValues();
+    foreach ($values as $key => $value) {
+        $config->set($key, $value);
+    }
 
     $config->save();
 

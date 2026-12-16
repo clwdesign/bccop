@@ -2,6 +2,6 @@ bccop_certifications.module_settings_page:
   path: '/admin/config/bccop-certifications'
   defaults:
     _form: '\Drupal\bccop_certifications\Form\BCCOPCertificationsModuleSettingsForm'
-    _title: 'Certifications module settings'
+    _title: 'BCCOP Certifications module settings'
   requirements:
     _permission: 'administer nodes'
