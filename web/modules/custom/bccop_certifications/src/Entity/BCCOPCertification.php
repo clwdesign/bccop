@@ -2,6 +2,7 @@
 
 namespace Drupal\bccop_certifications\Entity;
 
+use Drupal\Core\Entity\EntityStorageException;
 use Drupal\Core\Entity\EntityStorageInterface;
 use Drupal\Core\Field\BaseFieldDefinition;
 use Drupal\Core\Entity\EditorialContentEntityBase;
@@ -72,6 +73,9 @@ use Drupal\user\EntityOwnerTrait;
     'collection' => '/admin/structure/bccop-certifications',
   ],
   field_ui_base_route: 'bccop_certifications.bccop_certification_settings',
+  constraints: [
+    'BCCOPUniqueOwnerYear' => [],
+  ],
 )]
 class BCCOPCertification extends EditorialContentEntityBase implements BCCOPCertificationInterface {
 
@@ -129,7 +133,49 @@ class BCCOPCertification extends EditorialContentEntityBase implements BCCOPCert
    */
   public function preSave(EntityStorageInterface $storage) {
     parent::preSave($storage);
+    $year = $this->get('certification_year')->value;
     $this->set('name', sprintf('%s -- %s', $this->getOwnerId() ?? '', $year));
+
+    // Also enforced for saves that skip validation (custom code, drush, imports).
+    if ($duplicate = $this->findOwnerYearDuplicate()) {
+      throw new EntityStorageException(sprintf(
+        'User %d already has BCCOP certification %d for %s.',
+        $this->getOwnerId(),
+        $duplicate,
+        $this->get('certification_year')->value,
+      ));
+    }
+  }
+
+  /**
+   * Finds another certification with the same owner and year.
+   *
+   * @return int|null
+   *   The other certification's ID, or NULL if there is none.
+   */
+  public function findOwnerYearDuplicate(): ?int {
+    $uid = (int) $this->getOwnerId();
+    $year = $this->get('certification_year')->value;
+
+    // Nothing to compare without a year (the required-field check reports
+    // that). Skip uid 0: when a user account is cancelled, Drupal can reassign
+    // its content to Anonymous, so several of those may share a year.
+    if ($uid === 0 || $year === NULL || $year === '') {
+      return NULL;
+    }
+
+    $query = $this->entityTypeManager()->getStorage('bccop_certification')->getQuery()
+      ->accessCheck(FALSE)
+      ->condition('uid', $uid)
+      ->condition('certification_year', $year)
+      ->range(0, 1);
+    // When editing, don't count this certification itself.
+    if (!$this->isNew()) {
+      $query->condition('id', $this->id(), '<>');
+    }
+    $ids = $query->execute();
+
+    return $ids ? (int) reset($ids) : NULL;
   }
 
   /**

@@ -12,4 +12,12 @@ use Drupal\Core\Entity\EntityChangedInterface;
  */
 interface BCCOPCertificationInterface extends ContentEntityInterface, EntityOwnerInterface, EntityChangedInterface {
 
+  /**
+   * Finds another certification with the same owner and year.
+   *
+   * @return int|null
+   *   The other certification's ID, or NULL if there is none.
+   */
+  public function findOwnerYearDuplicate(): ?int;
+
 }
