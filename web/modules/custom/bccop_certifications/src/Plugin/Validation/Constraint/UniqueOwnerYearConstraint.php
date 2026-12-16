@@ -8,11 +8,11 @@ use Symfony\Component\Validator\Attribute\HasNamedArguments;
 use Symfony\Component\Validator\Constraint as SymfonyConstraint;
 
 /**
- * Allows only one BCCOP certification per owner and certification year.
+ * Allows only one BCCOP Certification per owner and certification year.
  */
 #[Constraint(
   id: 'BCCOPUniqueOwnerYear',
-  label: new TranslatableMarkup('One BCCOP certification per owner and year', [], ['context' => 'Validation']),
+  label: new TranslatableMarkup('One BCCOP Certification per owner and year', [], ['context' => 'Validation']),
   type: ['entity:bccop_certification'],
 )]
 class UniqueOwnerYearConstraint extends SymfonyConstraint {
@@ -20,7 +20,7 @@ class UniqueOwnerYearConstraint extends SymfonyConstraint {
   #[HasNamedArguments]
   public function __construct(
     mixed $options = NULL,
-    public string $message = '%user already has a BCCOP certification for %year.',
+    public string $message = '%user already has a BCCOP Certification for %year.',
     ?array $groups = NULL,
     mixed $payload = NULL,
   ) {

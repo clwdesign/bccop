@@ -9,7 +9,7 @@ use Drupal\Core\Url;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 
 /**
- * Listens to CiviCRM hooks for BCCOP certifications.
+ * Listens to CiviCRM hooks for BCCOP Certifications.
  */
 final class CivicrmEventSubscriber implements EventSubscriberInterface {
 
@@ -29,7 +29,7 @@ final class CivicrmEventSubscriber implements EventSubscriberInterface {
   }
 
   /**
-   * Adds "Create BCCOP certification" to an organization's Actions menu.
+   * Adds "Create BCCOP Certification" to an organization's Actions menu.
    */
   public function onSummaryActions(GenericHookEvent $event): void {
     $contact_id = (int) $event->contactID;
@@ -49,8 +49,8 @@ final class CivicrmEventSubscriber implements EventSubscriberInterface {
     }
 
     $event->actions['otherActions']['bccop_certification'] = [
-      'title' => (string) $this->t('Create BCCOP certification'),
-      'description' => (string) $this->t("Create this year's BCCOP certification"),
+      'title' => (string) $this->t('Create BCCOP Certification'),
+      'description' => (string) $this->t("Create this year's BCCOP Certification"),
       'weight' => 30,
       'ref' => 'bccop-create-certification',
       'key' => 'bccop_certification',

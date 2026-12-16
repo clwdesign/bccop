@@ -123,7 +123,7 @@ class BCCOPCertification extends EditorialContentEntityBase implements BCCOPCert
 
     if ($duplicate = $this->findOwnerYearDuplicate()) {
       throw new EntityStorageException(sprintf(
-        'User %d already has BCCOP certification %d for %s.',
+        'User %d already has BCCOP Certification %d for %s.',
         $this->getOwnerId(),
         $duplicate,
         $this->get('certification_year')->value,

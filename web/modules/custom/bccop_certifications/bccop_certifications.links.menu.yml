@@ -11,15 +11,15 @@ bccop_certifications.module_settings_page:
   parent: bccop_certifications.admin_config
   route_name: bccop_certifications.module_settings_page
 
-# Structure › BCCOP certifications / BCCOP certification fields
+# Structure › BCCOP Certifications / BCCOP Certification fields
 entity.bccop_certification.collection:
-  title: 'BCCOP certifications'
-  description: 'List, add and edit BCCOP certifications.'
+  title: 'BCCOP Certifications'
+  description: 'List, add and edit BCCOP Certifications.'
   parent: system.admin_structure
   route_name: entity.bccop_certification.collection
 
 bccop_certifications.bccop_certification_settings:
-  title: 'BCCOP certification fields'
-  description: 'Manage fields, form and display for BCCOP certifications.'
+  title: 'BCCOP Certification fields'
+  description: 'Manage fields, form and display for BCCOP Certifications.'
   parent: system.admin_structure
   route_name: bccop_certifications.bccop_certification_settings

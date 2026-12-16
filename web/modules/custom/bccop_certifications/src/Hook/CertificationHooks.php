@@ -9,7 +9,7 @@ use Drupal\Core\Hook\Attribute\Hook;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
- * Entity hooks for BCCOP certifications.
+ * Entity hooks for BCCOP Certifications.
  */
 class CertificationHooks {
 

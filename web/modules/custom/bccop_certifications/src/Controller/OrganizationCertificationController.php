@@ -10,7 +10,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 
 /**
- * Creates a BCCOP certification from a CiviCRM organization.
+ * Creates a BCCOP Certification from a CiviCRM organization.
  */
 class OrganizationCertificationController extends ControllerBase {
 
@@ -92,7 +92,7 @@ class OrganizationCertificationController extends ControllerBase {
       return $back;
     }
 
-    $this->messenger()->addStatus($this->t('Created BCCOP certification %name. <a href=":edit">Edit the certification</a>.', [
+    $this->messenger()->addStatus($this->t('Created BCCOP Certification %name. <a href=":edit">Edit the certification</a>.', [
       '%name' => $certification->label(),
       ':edit' => $certification->toUrl('edit-form')->toString(),
     ]));
