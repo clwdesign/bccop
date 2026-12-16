@@ -138,13 +138,13 @@ class FormHooks {
       '#submit' => [
         '::submitForm',
         '::save',
-        'bccop_webforms_back_submit',
+        [static::class, 'backSubmit'],
       ],
     ];
     $this->bccopWebforms->attachTooltip($form['actions']['bccop_back'], 'bccop_back', $this->t('Click on this button to return to your Forms Access page. Your form progress will be saved and you can return later to complete it.'));
 
     if (isset($form['actions']['submit'])) {
-      $form['actions']['submit']['#submit'][] = 'bccop_webforms_webform_submission_submit';
+      $form['actions']['submit']['#submit'][] = [static::class, 'webformSubmissionSubmit'];
     }
   }
 
@@ -157,6 +157,53 @@ class FormHooks {
         $form[$key]['#open'] = FALSE;
       }
     }
+  }
+
+  /**
+   * Form submit callback: redirects Member webform submissions.
+   *
+   * Placeholder: not implemented yet.
+   */
+  public static function webformSubmissionSubmit(array &$form, FormStateInterface $form_state): void {
+    // $member = PACSMember::loadFromOwnerId(\Drupal::currentUser()->id());
+    //
+    // if (empty($member)) {
+    //   return;
+    // }
+    //
+    // $active_certification = $member->getActiveCertification();
+    //
+    // $message = t('Your form submission was saved. You can return to edit that form later and it will restore its current values.');
+    // $message = Markup::create($message);
+    // \Drupal::messenger()->addStatus($message);
+    //
+    // if ($active_certification == NULL) {
+    //   $form_state->setRedirect('entity.pacs_member.canonical', ['pacs_member' => $member->id()]);
+    // }
+    // else {
+    //   $form_state->setRedirect('entity.pacs_period.canonical', ['pacs_period' => $active_certification->id()]);
+    // }
+  }
+
+  /**
+   * Form submit callback for the "Back" button on Member webforms.
+   *
+   * Placeholder: not implemented yet.
+   */
+  public static function backSubmit(array &$form, FormStateInterface $form_state): void {
+    // $member = PACSMember::loadFromOwnerId(\Drupal::currentUser()->id());
+    // $active_certification = $member->getActiveCertification();
+    //
+    // $message = t('Your form submission was saved. You can return to edit that form later and it will restore its current values.');
+    // $message = Markup::create($message);
+    // \Drupal::messenger()->addStatus($message);
+    //
+    // if ($active_certification == NULL) {
+    //   $form_state->setRedirect('entity.pacs_member.canonical', ['pacs_member' => $member->id()]);
+    // }
+    // else {
+    //   $form_state->setRedirect('entity.pacs_period.canonical', ['pacs_period' => $active_certification->id()]);
+    // }
   }
 
 }
