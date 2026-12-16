@@ -2,8 +2,12 @@
 
 namespace Drupal\bccop_certifications;
 
+use Drupal\Core\Access\AccessResult;
+use Drupal\Core\Entity\EntityAccessControlHandler;
+use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Field\FieldDefinitionInterface;
 use Drupal\Core\Field\FieldItemListInterface;
+use Drupal\Core\Session\AccountInterface;
 
 /**
  * Access controller for the bccop_certification entity.
@@ -64,6 +68,7 @@ class BCCOPCertificationAccessControlHandler extends EntityAccessControlHandler 
    */
   protected const ADMIN_ONLY_FIELDS = [
     'uid',
+    'organization_id',
     'status',
     'certification_year',
     'submissions',

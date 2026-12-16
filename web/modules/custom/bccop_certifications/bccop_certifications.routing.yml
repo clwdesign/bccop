@@ -21,3 +21,16 @@ bccop_certifications.bccop_certification_settings:
     _title: 'BCCOP Certification settings'
   requirements:
     _permission: 'administer bccop_certification entity'
+
+bccop_certifications.create_for_organization:
+  path: '/admin/bccop-certifications/create-for-organization/{contact_id}'
+  defaults:
+    _controller: '\Drupal\bccop_certifications\Controller\OrganizationCertificationController::createForOrganization'
+  requirements:
+    _permission: 'administer bccop_certification entity'
+    # Adds a per-session token to the link, so a forged link can't create
+    # certifications.
+    _csrf_token: 'TRUE'
+    contact_id: '\d+'
+  options:
+    no_cache: TRUE

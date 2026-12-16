@@ -113,30 +113,14 @@ class BCCOPCertification extends EditorialContentEntityBase implements BCCOPCert
   }
 
   /**
-   * Default value callback for certification_year.
-   *
-   * New certifications start at the "Active certification year" setting, or
-   * the current year if that setting is empty.
-   *
-   * @return array
-   *   The default field values.
-   */
-  public static function defaultCertificationYear(): array {
-    $year = (int) \Drupal::config('bccop_certifications.settings')->get('active_year');
-    return [$year ?: (int) date('Y')];
-  }
-
-  /**
    * {@inheritdoc}
    *
-   * Generates the label as "{owner user ID} -- {certification year}".
+   * Blocks a second certification for the same owner and year, also for saves
+   * that skip validation. The name is set in CertificationHooks::presave().
    */
   public function preSave(EntityStorageInterface $storage) {
     parent::preSave($storage);
-    $year = $this->get('certification_year')->value;
-    $this->set('name', sprintf('%s -- %s', $this->getOwnerId() ?? '', $year));
 
-    // Also enforced for saves that skip validation (custom code, drush, imports).
     if ($duplicate = $this->findOwnerYearDuplicate()) {
       throw new EntityStorageException(sprintf(
         'User %d already has BCCOP certification %d for %s.',
@@ -216,9 +200,25 @@ class BCCOPCertification extends EditorialContentEntityBase implements BCCOPCert
     // ownerBaseFieldDefinitions() makes uid translatable; one owner for all languages.
     $fields['uid']->setTranslatable(FALSE);
 
+    $fields['organization_id'] = BaseFieldDefinition::create('integer')
+      ->setLabel(t('CiviCRM organization ID'))
+      ->setDescription(t('The CiviCRM contact ID of the organization this certification belongs to.'))
+      ->setRevisionable(TRUE)
+      ->setSetting('unsigned', TRUE)
+      ->setSetting('min', 1)
+      ->setDisplayOptions('view', [
+        'label' => 'inline',
+        'type' => 'number_integer',
+        'weight' => -5,
+        'settings' => ['thousand_separator' => ''],
+      ])
+      ->setDisplayOptions('form', ['type' => 'number', 'weight' => -5])
+      ->setDisplayConfigurable('form', TRUE)
+      ->setDisplayConfigurable('view', TRUE);
+
     $fields['name'] = BaseFieldDefinition::create('string')
       ->setLabel(t('Certification name'))
-      ->setDescription(t('Generated automatically as "{owner user ID} -- {certification year}".'))
+      ->setDescription(t('Generated automatically as "{organization name} -- {certification year}", or the owner\'s user ID if there is no organization.'))
       ->setRevisionable(TRUE)
       ->setSetting('max_length', 255)
       ->setDisplayOptions('view', [
@@ -234,7 +234,6 @@ class BCCOPCertification extends EditorialContentEntityBase implements BCCOPCert
     $fields['certification_year'] = BaseFieldDefinition::create('integer')
       ->setLabel(t('Certification validity year'))
       ->setDescription(t('The year for which this certification is valid'))
-      ->setDefaultValueCallback(static::class . '::defaultCertificationYear')
       ->setRequired(TRUE)
       ->setRevisionable(TRUE)
       ->setSetting('min', 2026)
@@ -243,13 +242,13 @@ class BCCOPCertification extends EditorialContentEntityBase implements BCCOPCert
       ->setDisplayConfigurable('view', TRUE)
       ->setDisplayOptions('view', [
         'label' => 'above',
-        'type' => 'number',
+        'type' => 'number_integer',
         'weight' => 0,
+        'settings' => ['thousand_separator' => ''],
       ])
       ->setDisplayOptions('form', [
-        'type' => 'number_integer',
+        'type' => 'number',
         'weight' => 5,
-        'settings' => ['thousand_separator' => ''],
       ]);
 
     $fields['submissions'] = BaseFieldDefinition::create('entity_reference')

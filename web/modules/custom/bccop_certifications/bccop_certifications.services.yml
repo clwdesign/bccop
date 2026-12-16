@@ -1,0 +1,6 @@
+services:
+  Drupal\bccop_certifications\EventSubscriber\CivicrmEventSubscriber:
+    autowire: true
+    tags:
+      # Attached to \Civi::dispatcher() by the civicrm module when CiviCRM boots.
+      - { name: civicrm.event_subscriber }
