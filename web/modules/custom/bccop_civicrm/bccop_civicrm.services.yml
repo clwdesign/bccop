@@ -3,3 +3,6 @@ services:
     tags:
       # Attached to \Civi::dispatcher() by the civicrm module when CiviCRM boots.
       - { name: civicrm.event_subscriber }
+
+  Drupal\bccop_civicrm\Organization\OrganizationLinkBuilder:
+    autowire: true

@@ -1,0 +1,32 @@
+{#
+/**
+ * @file
+ * Theme override to present all user data.
+ *
+ * This template is used when viewing a registered user's page,
+ * e.g., example.com/user/123. 123 being the user's ID.
+ *
+ * Available variables:
+ * - content: A list of content items. Use 'content' to print all content, or
+ *   print a subset such as 'content.field_example'. Fields attached to a user
+ *   such as 'user_picture' are available as 'content.user_picture'.
+ * - attributes: HTML attributes for the container element.
+ * - user: A Drupal User entity.
+ * - organization_link: On your own profile, a link to edit your organization
+ *   at /civicrm/organization, if you belong to one. Added by bccop_civicrm
+ *   (UserHooks); empty otherwise.
+ *
+ * @see \Drupal\user\UserThemeHooks::preprocessUser()
+ * @see \Drupal\bccop_civicrm\Hook\UserHooks::preprocessUser()
+ */
+#}
+<article{{ attributes }}>
+  {% if organization_link %}
+    <div class="mb-6">
+      {{ organization_link }}
+    </div>
+  {% endif %}
+  {% if content %}
+    {{- content -}}
+  {% endif %}
+</article>
