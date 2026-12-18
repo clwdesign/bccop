@@ -59,7 +59,7 @@ class WeaverIcon extends AbstractExtension implements ExtensionInterface {
         $attributes['type'] = '-' . $attributes['type'];
       }
     } else {
-      $attributes['type'] = '-thin';
+      $attributes['type'] = '-regular';
     }
 
     switch ($icon) {

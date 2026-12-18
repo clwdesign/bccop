@@ -35,25 +35,25 @@ class BCCOPCivicrmSettingsForm extends ConfigFormBase {
       '#title' => $this->t('Dashboard'),
     ];
 
-    $form['dashboard']['edit_certificates_buttons_heading'] = [
+    $form['dashboard']['certificates_buttons_heading'] = [
       '#type' => 'textfield',
       '#title' => $this->t('Heading for certificates and invoices section'),
-      '#config_target' => 'bccop_civicrm.settings:dashboard.edit_certificates_buttons_heading',
+      '#config_target' => 'bccop_civicrm.settings:dashboard.certificates_buttons_heading',
       '#maxlength' => 128,
     ];
 
-    $form['dashboard']['edit_profile_button_text'] = [
+    $form['dashboard']['profile_button_text'] = [
       '#type' => 'textfield',
       '#title' => $this->t('User profile button text'),
-      '#config_target' => 'bccop_civicrm.settings:dashboard.edit_profile_button_text',
+      '#config_target' => 'bccop_civicrm.settings:dashboard.profile_button_text',
       '#maxlength' => 128,
     ];
 
-   $form['dashboard']['edit_organization_button_text'] = [
+   $form['dashboard']['organization_button_text'] = [
       '#type' => 'textfield',
       '#title' => $this->t('Organization profile button text'),
       '#description' => $this->t('Leave empty to use "Edit your profile".'),
-      '#config_target' => 'bccop_civicrm.settings:dashboard.edit_organization_button_text',
+      '#config_target' => 'bccop_civicrm.settings:dashboard.organization_button_text',
       '#maxlength' => 128,
     ];
 

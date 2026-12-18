@@ -6,13 +6,13 @@ bccop_civicrm.settings:
       type: mapping
       label: 'Dashboard'
       mapping:
-        edit_certificates_buttons_heading:
+        certificates_buttons_heading:
           type: label
           label: 'Heading for certificates and invoices section'
-        edit_organization_button_text:
+        organization_button_text:
           type: label
           label: 'Organization button text'
-        edit_profile_button_text:
+        profile_button_text:
           type: label
           label: 'Edit user profile button text'
     icons:

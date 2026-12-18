@@ -1,3 +1,12 @@
+{%
+  set profileLinkIcon = drupal_config('bccop_civicrm.settings', 'icons.profile_icon')
+%}
+{%
+  set profileLinkText = drupal_config('bccop_civicrm.settings', 'dashboard.profile_button_text')
+%}
+{%
+  set certificateButtonsHeading = drupal_config('bccop_civicrm.settings', 'dashboard.certificates_buttons_heading')
+%}
 {#
 /**
  * @file
@@ -15,22 +24,71 @@
  * - organization_link: On your own profile, if you belong to an organization:
  *   url, text and icon (Font Awesome name, may be empty) for the "Edit
  *   organization" button. Added by bccop_civicrm (UserHooks); NULL otherwise.
+ * - certificate_files: url and name (filename) of each file on the user's
+ *   BCCOP Certifications. Added by bccop_certifications (UserHooks).
  *
  * @see \Drupal\user\UserThemeHooks::preprocessUser()
  * @see \Drupal\bccop_civicrm\Hook\UserHooks::preprocessUser()
+ * @see \Drupal\bccop_certifications\Hook\UserHooks::preprocessUser()
  */
 #}
 <article{{ attributes }}>
-  {% if organization_link %}
-    <div class="mb-6">
-      <a href="{{ organization_link.url }}" class="inline-flex items-center text-white bg-brand hover:bg-brand-strong focus:ring-4 focus:ring-brand-medium focus:outline-none shadow-xs font-medium leading-5 rounded-base text-sm px-4 py-2.5">
-        {%- if organization_link.icon -%}
-          {{ weaver_icon(organization_link.icon, {padding: 'mr-2', fixed: true}) }}
+  <div class="mb-6">
+    {% if organization_link %}
+      <p>
+        <a 
+          href="{{ organization_link.url }}" 
+          class="btn"
+          title="{{ 'Edit your member information such as address, contact information and industries.'|t }}"
+        >
+          {%- if organization_link.icon -%}
+            {{ weaver_icon(organization_link.icon, {padding: 'mr-2', fixed: true}) }}
+          {%- endif -%}
+          {{- organization_link.text -}}
+        </a>
+      </p>
+    {% endif %}
+
+    <p>
+      <a 
+        href="{{ url('user.edit') }}" 
+        class="btn"
+        title="{{ 'Edit user account information such as your password'|t }}"
+      >
+        {%- if profileLinkIcon -%}
+          {{ weaver_icon(profileLinkIcon, {padding: 'mr-2', fixed: true}) }}
         {%- endif -%}
-        {{- organization_link.text -}}
+        {{- profileLinkText -}}
       </a>
-    </div>
-  {% endif %}
+    </p>
+  </div>
+
+  <div>
+    {% if certificateButtonsHeading is not empty %}
+      <h2>{{ certificateButtonsHeading }}</h2>
+    {% endif %}
+
+    {% if certificate_files %}
+      <ul>
+        {% for file in certificate_files %}
+          <li>
+            <a
+              href="{{ file.url }}"
+              target="_blank"
+              rel="noopener"
+              aria-label="{{ '@name (opens in a new tab)'|t({'@name': file.name}) }}"
+            >
+              {{ weaver_icon('file', { padding: 'mr-1', fixed: 'fa-fw' }) }}
+              {{- file.name -}}
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p>{{ 'No downloads available at this time.'|t }}</p>
+    {% endif %}
+  </div>
+
   {% if content %}
     {{- content -}}
   {% endif %}
