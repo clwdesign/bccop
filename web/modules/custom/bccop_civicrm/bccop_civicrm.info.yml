@@ -5,3 +5,4 @@ package: 'Weaver'
 core_version_requirement: ^11.3
 dependencies:
   - civicrm:civicrm
+configure: bccop_civicrm.settings

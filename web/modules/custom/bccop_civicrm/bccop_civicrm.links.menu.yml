@@ -1,0 +1,5 @@
+bccop_civicrm.settings:
+  title: 'BCCOP CiviCRM settings'
+  description: 'Settings for BCCOP CiviCRM customisations.'
+  parent: bccop_certifications.admin_config
+  route_name: bccop_civicrm.settings

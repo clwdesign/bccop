@@ -17,3 +17,9 @@
   /* Design tokens (brand colours, fonts) go here, e.g.:
      --color-brand-blue: #1d4f91; */
 }
+
+/* Centred page container: full width with side padding on small screens,
+   capped at 80rem (1280px) on large ones. Used by page.html.twig. */
+@utility page-container {
+  @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+}

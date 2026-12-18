@@ -1,0 +1,18 @@
+bccop_civicrm.settings:
+  type: config_object
+  label: 'BCCOP CiviCRM settings'
+  mapping:
+    dashboard:
+      type: mapping
+      label: 'Dashboard'
+      mapping:
+        edit_organization_button_text:
+          type: label
+          label: 'Edit Organization button text'
+    icons:
+      type: mapping
+      label: 'Icons'
+      mapping:
+        organization_icon:
+          type: string
+          label: 'Organization icon'

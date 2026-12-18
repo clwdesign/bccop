@@ -3,6 +3,7 @@
 namespace Drupal\bccop_civicrm\Organization;
 
 use Drupal\civicrm\Civicrm;
+use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Security\TrustedCallbackInterface;
 use Drupal\Core\Session\AccountProxyInterface;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
@@ -20,6 +21,7 @@ class OrganizationLinkBuilder implements TrustedCallbackInterface {
     protected AccountProxyInterface $currentUser,
     #[Autowire(service: 'civicrm')]
     protected Civicrm $civicrm,
+    protected ConfigFactoryInterface $configFactory,
   ) {}
 
   /**
@@ -46,7 +48,7 @@ class OrganizationLinkBuilder implements TrustedCallbackInterface {
 
     $this->civicrm->initialize();
     $contact = \Civi\Api4\Contact::get(FALSE)
-      ->addSelect('employer_id.display_name')
+      ->addSelect('id')
       ->addJoin('UFMatch AS uf', 'INNER', ['uf.contact_id', '=', 'id'])
       ->addWhere('uf.uf_id', '=', $uid)
       ->addWhere('employer_id', 'IS NOT NULL')
@@ -57,9 +59,12 @@ class OrganizationLinkBuilder implements TrustedCallbackInterface {
       return $build;
     }
 
+    // Set at /admin/config/bccop-civicrm (Dashboard group).
+    $text = trim((string) $this->configFactory->get('bccop_civicrm.settings')->get('dashboard.edit_organization_button_text'));
+
     $build['link'] = [
       '#type' => 'link',
-      '#title' => $this->t('Edit @organization details', ['@organization' => $contact['employer_id.display_name']]),
+      '#title' => $text !== '' ? $text : $this->t('Edit your profile'),
       '#url' => Url::fromUserInput('/civicrm/organization'),
       '#attributes' => [
         'class' => [

@@ -1,0 +1,7 @@
+bccop_civicrm.settings:
+  path: '/admin/config/bccop-civicrm'
+  defaults:
+    _form: '\Drupal\bccop_civicrm\Form\BCCOPCivicrmSettingsForm'
+    _title: 'BCCOP CiviCRM settings'
+  requirements:
+    _permission: 'administer site configuration'

@@ -43,45 +43,66 @@
  * @see html.html.twig
  */
 #}
-<div class="layout-container">
+{#
+  Column widths on large screens (12-column grid): sidebars take 3 columns
+  each, and the content takes what's left. Full class names are written out
+  so Tailwind finds them.
+#}
+{% if page.sidebar_first and page.sidebar_second %}
+  {% set content_cols = 'lg:col-span-6' %}
+{% elseif page.sidebar_first or page.sidebar_second %}
+  {% set content_cols = 'lg:col-span-9' %}
+{% else %}
+  {% set content_cols = 'lg:col-span-12' %}
+{% endif %}
 
-  <header role="banner">
-    {{ page.header }}
+<div class="layout-container flex min-h-screen flex-col">
+
+  <header role="banner" class="border-b border-gray-200 bg-white">
+    <div class="page-container flex flex-wrap items-center justify-between gap-4 py-4">
+      {{ page.header }}
+      {{ page.primary_menu }}
+      {{ page.secondary_menu }}
+    </div>
   </header>
 
-  {{ page.primary_menu }}
-  {{ page.secondary_menu }}
+  {% if page.breadcrumb or page.highlighted or page.help %}
+    <div class="page-container pt-6">
+      {{ page.breadcrumb }}
+      {{ page.highlighted }}
+      {{ page.help }}
+    </div>
+  {% endif %}
 
-  {{ page.breadcrumb }}
-
-  {{ page.highlighted }}
-
-  {{ page.help }}
-
-  <main role="main">
+  <main role="main" class="flex-1">
     <a id="main-content" tabindex="-1"></a>{# link is in html.html.twig #}
 
-    <div class="layout-content">
-      {{ page.content }}
-    </div>{# /.layout-content #}
+    <div class="page-container grid grid-cols-1 gap-8 py-8 lg:grid-cols-12">
 
-    {% if page.sidebar_first %}
-      <aside class="layout-sidebar-first" role="complementary">
-        {{ page.sidebar_first }}
-      </aside>
-    {% endif %}
+      <div class="layout-content min-w-0 {{ content_cols }}">
+        {{ page.content }}
+      </div>{# /.layout-content #}
 
-    {% if page.sidebar_second %}
-      <aside class="layout-sidebar-second" role="complementary">
-        {{ page.sidebar_second }}
-      </aside>
-    {% endif %}
+      {% if page.sidebar_first %}
+        <aside class="layout-sidebar-first lg:order-first lg:col-span-3" role="complementary">
+          {{ page.sidebar_first }}
+        </aside>
+      {% endif %}
 
+      {% if page.sidebar_second %}
+        <aside class="layout-sidebar-second lg:col-span-3" role="complementary">
+          {{ page.sidebar_second }}
+        </aside>
+      {% endif %}
+
+    </div>
   </main>
 
   {% if page.footer %}
-    <footer role="contentinfo">
-      {{ page.footer }}
+    <footer role="contentinfo" class="border-t border-gray-200 bg-gray-50">
+      <div class="page-container py-8">
+        {{ page.footer }}
+      </div>
     </footer>
   {% endif %}
 

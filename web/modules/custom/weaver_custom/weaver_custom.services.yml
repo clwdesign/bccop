@@ -1,0 +1,9 @@
+services:
+  weaver_custom.twig.WeaverIcon:
+    class: Drupal\weaver_custom\Twig\WeaverIcon
+    tags:
+      - { name: twig.extension }
+  weaver_custom.twig.WeaverExternalLinkCheck:
+    class: Drupal\weaver_custom\Twig\WeaverExternalLinkCheck
+    tags:
+      - { name: twig.extension }
