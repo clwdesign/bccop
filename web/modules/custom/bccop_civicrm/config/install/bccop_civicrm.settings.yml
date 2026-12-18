@@ -1,4 +1,9 @@
+langcode: en
 dashboard:
+  edit_certificates_buttons_heading: ''
   edit_organization_button_text: ''
+  edit_profile_button_text: ''
 icons:
+  certificates_icon: ''
   organization_icon: ''
+  profile_icon: ''

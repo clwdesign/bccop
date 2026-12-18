@@ -2,5 +2,4 @@ name: 'Weaver Design Cooperative Custom Module'
 type: module
 description: 'Adds miscellaneous features'
 package: 'Weaver'
-configure: weaver_custom.settings_page
-core_version_requirement: ^10.4 || ^11.5 || ^12
+core_version_requirement: ^11.5 || ^12

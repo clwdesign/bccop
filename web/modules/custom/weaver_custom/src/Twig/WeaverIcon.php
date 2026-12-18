@@ -2,7 +2,7 @@
 
 namespace Drupal\weaver_custom\Twig;
 
-use Drupal\node\Entity\Node;
+use Drupal\Core\Render\RendererInterface;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
 use Twig\Extension\ExtensionInterface;
@@ -13,6 +13,10 @@ use Twig\Extension\ExtensionInterface;
  * @package Drupal\weaver_custom
  */
 class WeaverIcon extends AbstractExtension implements ExtensionInterface {
+
+  public function __construct(
+    protected RendererInterface $renderer,
+  ) {}
 
 	/**
    * {@inheritdoc}
@@ -42,15 +46,15 @@ class WeaverIcon extends AbstractExtension implements ExtensionInterface {
     // set some defaults
     $attributes['class'] = (isset($attributes['class'])) ? $attributes['class'] : '';
     $attributes['fixed'] = (isset($attributes['fixed'])) ? 'fa-fw' : '';
-    $attributes['padding'] = (isset($attributes['padding'])) ? $attributes['padding'] : 'ml-3';
+    $attributes['padding'] = (isset($attributes['padding'])) ? $attributes['padding'] : '';
     $attributes['size'] = (isset($attributes['size'])) ? 'fa-' . $attributes['size'] : 'fa-1x';
     
     // if type is 'weaver'
     if (strpos($icon, 'weaver-') === 0) {
-      $attributes['type'] = 'k';
+      $attributes['type'] = 'kit';
     } else if (isset($attributes['type'])) {
       if ($attributes['type'] == 'weaver') {
-        $attributes['type'] = 'k';
+        $attributes['type'] = 'kit';
       } else {
         $attributes['type'] = '-' . $attributes['type'];
       }
@@ -78,7 +82,7 @@ class WeaverIcon extends AbstractExtension implements ExtensionInterface {
       '#attributes' => $attributes,
 		];
 
-		$rendered = \Drupal::service('renderer')->renderInIsolation($renderable);
+		$rendered = $this->renderer->renderInIsolation($renderable);
 
 		return $rendered;
   }

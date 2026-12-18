@@ -4,16 +4,15 @@ namespace Drupal\bccop_civicrm\Organization;
 
 use Drupal\civicrm\Civicrm;
 use Drupal\Core\Config\ConfigFactoryInterface;
-use Drupal\Core\Security\TrustedCallbackInterface;
 use Drupal\Core\Session\AccountProxyInterface;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
 use Drupal\Core\Url;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
- * Builds the "Edit organization" link on a member's own profile.
+ * Provides the "Edit organization" button data for a member's own profile.
  */
-class OrganizationLinkBuilder implements TrustedCallbackInterface {
+class OrganizationLinkBuilder {
 
   use StringTranslationTrait;
 
@@ -25,25 +24,18 @@ class OrganizationLinkBuilder implements TrustedCallbackInterface {
   ) {}
 
   /**
-   * {@inheritdoc}
-   */
-  public static function trustedCallbacks(): array {
-    return ['build'];
-  }
-
-  /**
-   * Lazy builder: links to /civicrm/organization if you have an organization.
+   * Returns the button's url, text and icon, or NULL if there's no button.
    *
    * @param int $uid
-   *   The user whose profile is shown. Only your own profile gets the link,
+   *   The user whose profile is shown. Only your own profile gets the button,
    *   because the form always edits the logged-in user's organization.
+   *
+   * @return array{url: string, text: string|\Drupal\Core\StringTranslation\TranslatableMarkup, icon: string}|null
+   *   The theme builds the button from these.
    */
-  public function build(int $uid): array {
-    // CiviCRM changes don't clear Drupal caches, so never cache this.
-    $build = ['#cache' => ['max-age' => 0]];
-
+  public function build(int $uid): ?array {
     if ($uid !== (int) $this->currentUser->id() || !$this->currentUser->hasPermission('edit my contact')) {
-      return $build;
+      return NULL;
     }
 
     $this->civicrm->initialize();
@@ -56,26 +48,18 @@ class OrganizationLinkBuilder implements TrustedCallbackInterface {
       ->execute()
       ->first();
     if (!$contact) {
-      return $build;
+      return NULL;
     }
 
-    // Set at /admin/config/bccop-civicrm (Dashboard group).
-    $text = trim((string) $this->configFactory->get('bccop_civicrm.settings')->get('dashboard.edit_organization_button_text'));
+    // Set at /admin/config/bccop-civicrm.
+    $settings = $this->configFactory->get('bccop_civicrm.settings');
+    $text = trim((string) $settings->get('dashboard.edit_organization_button_text'));
 
-    $build['link'] = [
-      '#type' => 'link',
-      '#title' => $text !== '' ? $text : $this->t('Edit your profile'),
-      '#url' => Url::fromUserInput('/civicrm/organization'),
-      '#attributes' => [
-        'class' => [
-          'inline-flex', 'items-center', 'text-white', 'bg-brand',
-          'hover:bg-brand-strong', 'focus:ring-4', 'focus:ring-brand-medium',
-          'focus:outline-none', 'shadow-xs', 'font-medium', 'leading-5',
-          'rounded-base', 'text-sm', 'px-4', 'py-2.5',
-        ],
-      ],
+    return [
+      'url' => Url::fromUserInput('/civicrm/organization')->toString(),
+      'text' => $text !== '' ? $text : $this->t('Edit your profile'),
+      'icon' => trim((string) $settings->get('icons.organization_icon')),
     ];
-    return $build;
   }
 
 }

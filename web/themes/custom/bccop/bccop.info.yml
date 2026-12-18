@@ -8,3 +8,5 @@ libraries:
   - bccop/flowbite
 entity_print:
   all: 'bccop/print'
+dependencies:
+  - weaver_custom:weaver_custom

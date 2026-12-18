@@ -23,3 +23,8 @@
 @utility page-container {
   @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
 }
+
+/* weaver_custom external link filter: keeps the last word and icon together. */
+.weaver-link-nowrap {
+  @apply whitespace-nowrap;
+}

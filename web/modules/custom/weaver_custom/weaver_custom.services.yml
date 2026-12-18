@@ -1,6 +1,7 @@
 services:
   weaver_custom.twig.WeaverIcon:
     class: Drupal\weaver_custom\Twig\WeaverIcon
+    arguments: ['@renderer']
     tags:
       - { name: twig.extension }
   weaver_custom.twig.WeaverExternalLinkCheck:

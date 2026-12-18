@@ -12,9 +12,9 @@
  *   such as 'user_picture' are available as 'content.user_picture'.
  * - attributes: HTML attributes for the container element.
  * - user: A Drupal User entity.
- * - organization_link: On your own profile, a link to edit your organization
- *   at /civicrm/organization, if you belong to one. Added by bccop_civicrm
- *   (UserHooks); empty otherwise.
+ * - organization_link: On your own profile, if you belong to an organization:
+ *   url, text and icon (Font Awesome name, may be empty) for the "Edit
+ *   organization" button. Added by bccop_civicrm (UserHooks); NULL otherwise.
  *
  * @see \Drupal\user\UserThemeHooks::preprocessUser()
  * @see \Drupal\bccop_civicrm\Hook\UserHooks::preprocessUser()
@@ -23,7 +23,12 @@
 <article{{ attributes }}>
   {% if organization_link %}
     <div class="mb-6">
-      {{ organization_link }}
+      <a href="{{ organization_link.url }}" class="inline-flex items-center text-white bg-brand hover:bg-brand-strong focus:ring-4 focus:ring-brand-medium focus:outline-none shadow-xs font-medium leading-5 rounded-base text-sm px-4 py-2.5">
+        {%- if organization_link.icon -%}
+          {{ weaver_icon(organization_link.icon, {padding: 'mr-2', fixed: true}) }}
+        {%- endif -%}
+        {{- organization_link.text -}}
+      </a>
     </div>
   {% endif %}
   {% if content %}
