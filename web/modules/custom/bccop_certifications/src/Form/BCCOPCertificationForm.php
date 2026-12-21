@@ -21,7 +21,7 @@ class BCCOPCertificationForm extends ContentEntityForm {
    * {@inheritdoc}
    */
   public function buildForm(array $form, FormStateInterface $form_state) {
-    /* @var $entity \Drupal\bccop_certifications\Entity\BCCOPCertification */    
+    /* @var $entity \Drupal\bccop_certifications\Entity\BCCOPCertification */
     $form = parent::buildForm($form, $form_state);
     $entity = $this->entity;
 
@@ -33,7 +33,7 @@ class BCCOPCertificationForm extends ContentEntityForm {
     ];
 
     if ($entity->id() != null) {
-      $certification_url = URL::fromRoute('entity.bccop_certification.canonical', ['bccop_certification' => $entity->id()]);
+      $certification_url = $entity->toUrl();
       $certification_url_options = [
         'attributes' => [
           'class' => [

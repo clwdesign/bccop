@@ -1,8 +1,28 @@
 langcode: en
+forms_access:
+  subtitle: ''
+  certification_status_message:
+    value: ''
+    format: full_html
+  submitted_message:
+    value: ''
+    format: full_html
 dashboard:
+  back_dashboard_button_text: ''
   certificates_buttons_heading: ''
   organization_button_text: ''
   profile_button_text: ''
+  member_profile_message:
+    value: ''
+    format: full_html
+  profile_updated_message:
+    value: ''
+    format: full_html
+  certification_unavailable_message:
+    value: ''
+    format: full_html
+  verify_profile_button_text: ''
+  certification_access_button_text: ''
 icons:
   certificates_icon: ''
   organization_icon: ''

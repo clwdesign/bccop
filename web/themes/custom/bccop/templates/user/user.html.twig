@@ -7,6 +7,22 @@
 {%
   set certificateButtonsHeading = drupal_config('bccop_civicrm.settings', 'dashboard.certificates_buttons_heading')
 %}
+{%
+  set certificationAccessButtonText = drupal_config('bccop_civicrm.settings', 'dashboard.certification_access_button_text')
+%}
+{%
+  set certificatesIcon = drupal_config('bccop_civicrm.settings', 'icons.certificates_icon')
+%}
+{%
+  set memberProfileMessage = drupal_config('bccop_civicrm.settings', 'dashboard.member_profile_message')
+%}
+{%
+  set verifyProfileButtonText = drupal_config('bccop_civicrm.settings', 'dashboard.verify_profile_button_text')
+%}
+{%
+  set certificationUnavailableMessage = drupal_config('bccop_civicrm.settings', 'dashboard.certification_unavailable_message')
+%}
+
 {#
 /**
  * @file
@@ -21,11 +37,24 @@
  *   such as 'user_picture' are available as 'content.user_picture'.
  * - attributes: HTML attributes for the container element.
  * - user: A Drupal User entity.
- * - organization_link: On your own profile, if you belong to an organization:
+ * - organizationLink: On your own profile, if you belong to an organization:
  *   url, text and icon (Font Awesome name, may be empty) for the "Edit
  *   organization" button. Added by bccop_civicrm (UserHooks); NULL otherwise.
- * - certificate_files: url and name (filename) of each file on the user's
+ * - certificateFiles: url and name (filename) of each file on the user's
  *   BCCOP Certifications. Added by bccop_certifications (UserHooks).
+ * - profileVerificationNeeded: TRUE on your own profile when your active-year
+ *   BCCOP Certification has forms access but isn't member-verified. Added by
+ *   bccop_certifications (UserHooks).
+ * - formsAccess: TRUE on your own profile when your active-year BCCOP
+ *   Certification has forms access. Added by bccop_certifications (UserHooks).
+ * - certificationUnavailable: TRUE on your own profile when you don't have
+ *   forms access for the active year, or the active year isn't the current
+ *   year. Added by bccop_certifications (UserHooks).
+ * - certificationAccess: TRUE on your own profile when your active-year BCCOP
+ *   Certification has forms access, is member-verified and hasn't been
+ *   submitted yet. Added by bccop_certifications (UserHooks).
+ * - activeCertification: On your own profile, your BCCOP Certification for the
+ *   active year; NULL otherwise. Added by bccop_certifications (UserHooks).
  *
  * @see \Drupal\user\UserThemeHooks::preprocessUser()
  * @see \Drupal\bccop_civicrm\Hook\UserHooks::preprocessUser()
@@ -33,63 +62,112 @@
  */
 #}
 <article{{ attributes }}>
-  <div class="mb-6">
-    {% if organization_link %}
+
+    {# One alert box: "unavailable" takes priority over "verify your profile". #}
+    {% set alertMessage = certificationUnavailable ? certificationUnavailableMessage : (profileVerificationNeeded ? memberProfileMessage : null) %}
+    {% set showVerifyButton = profileVerificationNeeded and verifyProfileButtonText %}
+
+    {% if organizationLink and (alertMessage.value or showVerifyButton) %}
+      <div class="bccop-alert mb-6">
+
+        {% if alertMessage.value %}
+          {{ {'#type': 'processed_text', '#text': alertMessage.value, '#format': alertMessage.format} }}
+        {% endif %}
+
+        {% if showVerifyButton %}
+          <p>
+            <a
+              href="{{ organizationLink.url }}"
+              class="btn"
+              title="{{ 'Verify your member information such as address, contact information and industries.'|t }}"
+            >
+              {%- if organizationLink.icon -%}
+                {{ weaver_icon(organizationLink.icon, {padding: 'mr-2', fixed: true}) }}
+              {%- endif -%}
+              {{- verifyProfileButtonText -}}
+            </a>
+          </p>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    {% if certificationAccess and certificationAccessButtonText %}
       <p>
-        <a 
-          href="{{ organization_link.url }}" 
+        <a
+          href="{{ activeCertification|entity_url }}"
           class="btn"
-          title="{{ 'Edit your member information such as address, contact information and industries.'|t }}"
         >
-          {%- if organization_link.icon -%}
-            {{ weaver_icon(organization_link.icon, {padding: 'mr-2', fixed: true}) }}
+          {%- if certificatesIcon -%}
+            {{ weaver_icon(certificatesIcon, {padding: 'mr-2', fixed: true}) }}
           {%- endif -%}
-          {{- organization_link.text -}}
+          {{- certificationAccessButtonText -}}
         </a>
       </p>
     {% endif %}
 
-    <p>
-      <a 
-        href="{{ url('user.edit') }}" 
-        class="btn"
-        title="{{ 'Edit user account information such as your password'|t }}"
-      >
-        {%- if profileLinkIcon -%}
-          {{ weaver_icon(profileLinkIcon, {padding: 'mr-2', fixed: true}) }}
-        {%- endif -%}
-        {{- profileLinkText -}}
-      </a>
-    </p>
+  <div class="md:grid md:grid-cols-12 md:gap-8">
+    <div id="bccop-dashboard-sidebar" class="mb-6 bg-gray-100 p-4 md:order-last md:col-span-3 md:mb-0">
+
+      <div>
+        {% if certificateButtonsHeading is not empty %}
+          <h2>{{ certificateButtonsHeading }}</h2>
+        {% endif %}
+
+        {% if certificateFiles %}
+          <ul>
+            {% for file in certificateFiles %}
+              <li>
+                <a
+                  href="{{ file.url }}"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="{{ '@name (opens in a new tab)'|t({'@name': file.name}) }}"
+                >
+                  {{ weaver_icon('file', { padding: 'mr-1', fixed: 'fa-fw' }) }}
+                  {{- file.name -}}
+                </a>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p>{{ 'No downloads available at this time.'|t }}</p>
+        {% endif %}
+      </div>
+
+      {% if organizationLink and not profileVerificationNeeded %}
+        <p>
+          <a
+            href="{{ organizationLink.url }}"
+            class="btn"
+            title="{{ 'Edit your member information such as address, contact information and industries.'|t }}"
+          >
+            {%- if organizationLink.icon -%}
+              {{ weaver_icon(organizationLink.icon, {padding: 'mr-2', fixed: true}) }}
+            {%- endif -%}
+            {{- organizationLink.text -}}
+          </a>
+        </p>
+      {% endif %}
+
+      <p>
+        <a
+          href="{{ url('user.edit') }}"
+          class="btn"
+          title="{{ 'Edit user account information such as your password'|t }}"
+        >
+          {%- if profileLinkIcon -%}
+            {{ weaver_icon(profileLinkIcon, {padding: 'mr-2', fixed: true}) }}
+          {%- endif -%}
+          {{- profileLinkText -}}
+        </a>
+      </p>
+    </div>
+
+    <div class="min-w-0 md:col-span-9">
+
+      {% if content %}
+        {{- content -}}
+      {% endif %}
+    </div>
   </div>
-
-  <div>
-    {% if certificateButtonsHeading is not empty %}
-      <h2>{{ certificateButtonsHeading }}</h2>
-    {% endif %}
-
-    {% if certificate_files %}
-      <ul>
-        {% for file in certificate_files %}
-          <li>
-            <a
-              href="{{ file.url }}"
-              target="_blank"
-              rel="noopener"
-              aria-label="{{ '@name (opens in a new tab)'|t({'@name': file.name}) }}"
-            >
-              {{ weaver_icon('file', { padding: 'mr-1', fixed: 'fa-fw' }) }}
-              {{- file.name -}}
-            </a>
-          </li>
-        {% endfor %}
-      </ul>
-    {% else %}
-      <p>{{ 'No downloads available at this time.'|t }}</p>
-    {% endif %}
-  </div>
-
-  {% if content %}
-    {{- content -}}
-  {% endif %}
 </article>

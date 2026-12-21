@@ -41,7 +41,7 @@ use Drupal\user\EntityOwnerTrait;
     // Builds the canonical, add, edit, delete and collection routes from
     // 'links' below; add, edit and delete use the admin theme.
     'route_provider' => [
-      'html' => 'Drupal\Core\Entity\Routing\AdminHtmlRouteProvider',
+      'html' => 'Drupal\bccop_certifications\Routing\CertificationRouteProvider',
     ],
   ],
   base_table: 'bccop_certification',
@@ -102,11 +102,11 @@ class BCCOPCertification extends EditorialContentEntityBase implements BCCOPCert
       ->condition('uid', $uid)
       ->accessCheck(TRUE)
       ->execute();
-    
+
     if (count($result) == 0) {
       return NULL;
     }
-    
+
     $bccop_certification = self::load($result[array_key_first($result)]);
 
     return $bccop_certification;
@@ -165,6 +165,19 @@ class BCCOPCertification extends EditorialContentEntityBase implements BCCOPCert
   /**
    * {@inheritdoc}
    *
+   * Uses the UUID in URLs instead of the ID.
+   */
+  protected function urlRouteParameters($rel) {
+    $parameters = parent::urlRouteParameters($rel);
+    if (isset($parameters['bccop_certification'])) {
+      $parameters['bccop_certification'] = $this->uuid();
+    }
+    return $parameters;
+  }
+
+  /**
+   * {@inheritdoc}
+   *
    * Define the field properties here.
    *
    * Field name, type and size determine the table structure.
@@ -189,7 +202,7 @@ class BCCOPCertification extends EditorialContentEntityBase implements BCCOPCert
       ->setDescription(t('The time that the entity was last edited.'));
     $fields['changed']->setTranslatable(TRUE);
     $fields['changed']->setRevisionable(TRUE);
-      
+
     $fields['uid']
       ->setLabel(t('Authored by'))
       ->setDescription(t('The user ID of the BCCOP operator.'))

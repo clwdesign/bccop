@@ -53,7 +53,7 @@ class OrganizationLinkBuilder {
 
     // Set at /admin/config/bccop-civicrm.
     $settings = $this->configFactory->get('bccop_civicrm.settings');
-    $text = trim((string) $settings->get('dashboard.edit_organization_button_text'));
+    $text = trim((string) $settings->get('dashboard.organization_button_text'));
 
     return [
       'url' => Url::fromUserInput('/civicrm/organization')->toString(),

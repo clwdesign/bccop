@@ -17,7 +17,7 @@ class UserHooks {
   /**
    * Implements hook_preprocess_HOOK() for user.html.twig.
    *
-   * Gives full user pages an organization_link variable (url, text, icon) for
+   * Gives full user pages an organizationLink variable (url, text, icon) for
    * the theme's "Edit organization" button, or NULL if there's no button.
    */
   #[Hook('preprocess_user')]
@@ -25,7 +25,7 @@ class UserHooks {
     if (($variables['elements']['#view_mode'] ?? '') !== 'full') {
       return;
     }
-    $variables['organization_link'] = $this->organizationLinkBuilder->build((int) $variables['user']->id());
+    $variables['organizationLink'] = $this->organizationLinkBuilder->build((int) $variables['user']->id());
 
     // Differs per viewer (own profile, permissions); rebuilt when the
     // settings form is saved.

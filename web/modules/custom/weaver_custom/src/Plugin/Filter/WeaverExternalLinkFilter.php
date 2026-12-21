@@ -44,44 +44,44 @@ class WeaverExternalLinkFilter extends FilterBase implements ContainerFactoryPlu
     );
   }
 
-	public function process($text, $langcode) {
-		global $base_url;
+  public function process($text, $langcode) {
+    global $base_url;
 
-		if (!$text) {
-			return new FilterProcessResult($text);
-		}
+    if (!$text) {
+      return new FilterProcessResult($text);
+    }
 
-		$new_text = $text;
+    $new_text = $text;
 
-		// makes sure formatting stays same
-		$dom = new \DOMDocument('1.0', 'utf-8');
-		@$dom->loadHTML(mb_convert_encoding($text, 'HTML-ENTITIES', 'UTF-8'));
-		$dom->encoding = 'utf-8';
+    // makes sure formatting stays same
+    $dom = new \DOMDocument('1.0', 'utf-8');
+    @$dom->loadHTML(mb_convert_encoding($text, 'HTML-ENTITIES', 'UTF-8'));
+    $dom->encoding = 'utf-8';
 
-		// get any <a> tags and check if they are external links
-		$elements = $dom->getElementsByTagName('a');
+    // get any <a> tags and check if they are external links
+    $elements = $dom->getElementsByTagName('a');
 
-		foreach ($elements as $element) {
-    	$href = $element->getAttribute('href');
+    foreach ($elements as $element) {
+      $href = $element->getAttribute('href');
 
-    	// External: Drupal treats it as external, and it isn't a full URL to this site.
+      // External: Drupal treats it as external, and it isn't a full URL to this site.
       if (!$this->isExternalLink($href, $base_url)) {
-      	continue;
+        continue;
       }
 
-			$new_element = $element;
-  		$new_element->setAttribute('target', '_blank');
-  		$new_element = $this->addClasses($href, $element);
-			$new_element = $this->appendIcon($dom, $new_element);
+      $new_element = $element;
+      $new_element->setAttribute('target', '_blank');
+      $new_element = $this->addClasses($href, $element);
+      $new_element = $this->appendIcon($dom, $new_element);
 
-			$replace = $new_element;
-    	$element->parentNode->replaceChild($replace, $element);
-		}
+      $replace = $new_element;
+      $element->parentNode->replaceChild($replace, $element);
+    }
 
-		$new_text = $dom->saveHTML();
+    $new_text = $dom->saveHTML();
 
-	  return new FilterProcessResult($new_text);
-	}
+    return new FilterProcessResult($new_text);
+  }
 
   /**
    * Whether a link points away from this site.
@@ -100,13 +100,13 @@ class WeaverExternalLinkFilter extends FilterBase implements ContainerFactoryPlu
     return !UrlHelper::externalIsLocal($href, $base_url);
   }
 
-	private function addClasses(string $href, \DOMElement $element) {
+  private function addClasses(string $href, \DOMElement $element) {
 
-		$existing_classes = $element->getAttribute('class');
+    $existing_classes = $element->getAttribute('class');
 
-		$element->setAttribute('class', $existing_classes . ' weaver-link-icon weaver-external-link');
-		return $element;
-	}
+    $element->setAttribute('class', $existing_classes . ' weaver-link-icon weaver-external-link');
+    return $element;
+  }
 
   /**
    * Wraps the link's last word and the icon in a span that won't line-break.
@@ -149,15 +149,15 @@ class WeaverExternalLinkFilter extends FilterBase implements ContainerFactoryPlu
     return $element;
   }
 
-	private function createIcon(\DOMDocument $dom, \DOMElement $element) {
-  	$href = $element->getAttribute('href');
+  private function createIcon(\DOMDocument $dom, \DOMElement $element) {
+    $href = $element->getAttribute('href');
 
-		$icon = $dom->createElement('i');
+    $icon = $dom->createElement('i');
 
-    $classes = 'fa-light fa-xs fa-arrow-up-right-from-square'; 
-		$icon->setAttribute('class', $classes);
+    $classes = 'fa-light fa-xs fa-arrow-up-right-from-square';
+    $icon->setAttribute('class', $classes);
 
-		return $icon;
-	}
+    return $icon;
+  }
 
 }

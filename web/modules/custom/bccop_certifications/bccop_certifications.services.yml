@@ -8,6 +8,12 @@ services:
   Drupal\bccop_certifications\Verification\VerificationSync:
     autowire: true
 
+  Drupal\bccop_certifications\ParamConverter\CertificationUuidConverter:
+    autowire: true
+    tags:
+      # Runs before core's entity converter, which loads by ID.
+      - { name: paramconverter, priority: 8 }
+
   Drupal\bccop_certifications\EventSubscriber\ActiveYearSubscriber:
     autowire: true
     tags:

@@ -18,7 +18,7 @@ class WeaverIcon extends AbstractExtension implements ExtensionInterface {
     protected RendererInterface $renderer,
   ) {}
 
-	/**
+  /**
    * {@inheritdoc}
    * This function must return the name of the extension. It must be unique.
    */
@@ -32,7 +32,7 @@ class WeaverIcon extends AbstractExtension implements ExtensionInterface {
   public function getFunctions() {
     return [
       new TwigFunction(
-      	'weaver_icon', 
+        'weaver_icon',
         [$this, 'weaver_icon'],
         ['is_safe' => ['html']],
       )];
@@ -48,7 +48,7 @@ class WeaverIcon extends AbstractExtension implements ExtensionInterface {
     $attributes['fixed'] = (isset($attributes['fixed'])) ? 'fa-fw' : '';
     $attributes['padding'] = (isset($attributes['padding'])) ? $attributes['padding'] : '';
     $attributes['size'] = (isset($attributes['size'])) ? 'fa-' . $attributes['size'] : 'fa-1x';
-    
+
     // if type is 'weaver'
     if (strpos($icon, 'weaver-') === 0) {
       $attributes['type'] = 'kit';
@@ -76,14 +76,14 @@ class WeaverIcon extends AbstractExtension implements ExtensionInterface {
         break;
     }
 
-  	$renderable = [
+    $renderable = [
       '#theme' => 'weaver_icon',
       '#icon' => $icon,
       '#attributes' => $attributes,
-		];
+    ];
 
-		$rendered = $this->renderer->renderInIsolation($renderable);
+    $rendered = $this->renderer->renderInIsolation($renderable);
 
-		return $rendered;
+    return $rendered;
   }
 }

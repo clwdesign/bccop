@@ -29,6 +29,11 @@
   .btn {
     @apply inline-flex items-center text-white bg-brand hover:bg-brand-strong focus:ring-4 focus:ring-brand-medium focus:outline-none shadow-xs font-medium leading-5 rounded-base text-sm px-4 py-2.5;
   }
+
+  /* Notice box, e.g. the "verify your profile" message. */
+  .bccop-alert {
+    @apply border border-red-300 p-4;
+  }
 }
 
 /* weaver_custom external link filter: keeps the last word and icon together. */

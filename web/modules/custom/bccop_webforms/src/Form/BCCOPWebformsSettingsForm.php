@@ -22,7 +22,7 @@ class BCCOPWebformsSettingsForm extends ConfigFormBase {
   public function buildForm(array $form, FormStateInterface $form_state) {
 
     $form = parent::buildForm($form, $form_state);
-    
+
     // Default settings.
     $config = $this->config('bccop_webforms.settings');
 
@@ -91,7 +91,7 @@ class BCCOPWebformsSettingsForm extends ConfigFormBase {
       '#title' => $this->t('Links for BCCOP Member Pages'),
       '#prefix' => '<div id="links-wrapper">',
       '#suffix' => '</div>',
-      '#collapsed' => TRUE,      
+      '#collapsed' => TRUE,
     ];
 
     for ($i = 0; $i < $num_links; $i++) {
@@ -151,7 +151,7 @@ class BCCOPWebformsSettingsForm extends ConfigFormBase {
     $form['bccop_social_media'] = array(
       '#type' => 'details',
       '#title' => $this->t('Social Media'),
-      '#collapsed' => TRUE,      
+      '#collapsed' => TRUE,
     );
 
     $form['bccop_social_media']['bccop_facebook'] = array(
@@ -169,7 +169,7 @@ class BCCOPWebformsSettingsForm extends ConfigFormBase {
     $form['bccop_certified_status'] = array(
       '#type' => 'details',
       '#title' => $this->t('Certified Status Legend'),
-      '#collapsed' => TRUE,      
+      '#collapsed' => TRUE,
     );
 
     $form['bccop_certified_status']['cor_certified'] = array(
@@ -237,7 +237,7 @@ class BCCOPWebformsSettingsForm extends ConfigFormBase {
 
     $form['bccop_certified_status']['bccop_inactive'] = array(
       '#type' => 'text_format',
-      '#title' => $this->t('Inactive'),	
+      '#title' => $this->t('Inactive'),
       '#format' => $config->get('bccop_webforms.bccop_certified_status.bccop_inactive.format'),
       '#default_value' => $config->get('bccop_webforms.bccop_certified_status.bccop_inactive.value'),
     );
@@ -292,7 +292,7 @@ class BCCOPWebformsSettingsForm extends ConfigFormBase {
       '#title' => $this->t('Member Form Packages'),
       '#collapsed' => TRUE,
     ];
-    
+
     $form['bccop_form_packages']['preview_message'] = [
       '#type' => 'text_format',
       '#title' => $this->t('Form Preview Message'),
@@ -452,10 +452,10 @@ class BCCOPWebformsSettingsForm extends ConfigFormBase {
     $config->set('bccop_webforms.bccop_active_year', $form_state->getValue('bccop_active_year'));
     $config->set('bccop_webforms.bccop_available_date', $form_state->getValue('bccop_available_date'));
 
-    $config->set('bccop_webforms.bccop_emails', $form_state->getValue('bccop_emails'));   
+    $config->set('bccop_webforms.bccop_emails', $form_state->getValue('bccop_emails'));
 
     if ($form_state->getValue('bccop_profiles') != NULL) {
-      $config->set('bccop_webforms.bccop_profiles', $form_state->getValue('bccop_profiles'));   
+      $config->set('bccop_webforms.bccop_profiles', $form_state->getValue('bccop_profiles'));
       $profile_links = $form_state->getValue(['bccop_profiles']);
 
       $num_links = count($profile_links)-1; //actions will add one to count
@@ -490,7 +490,7 @@ class BCCOPWebformsSettingsForm extends ConfigFormBase {
         if (!empty($file)) {
           $file->setPermanent();
           $file->save();
-          $file_usage = \Drupal::service('file.usage'); 
+          $file_usage = \Drupal::service('file.usage');
           $file_usage->add($file, 'bccop_webforms', 'reviewers', \Drupal::currentUser()->id());
         }
       }
@@ -499,7 +499,7 @@ class BCCOPWebformsSettingsForm extends ConfigFormBase {
     return parent::submitForm($form, $form_state);
   }
 
-	/**
+  /**
    * {@inheritdoc}
    */
   public function validateForm(array &$form, FormStateInterface $form_state) {

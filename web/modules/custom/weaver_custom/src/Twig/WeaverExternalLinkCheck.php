@@ -28,7 +28,7 @@ class WeaverExternalLinkCheck extends AbstractExtension {
   public function getFunctions() {
     return [
       new TwigFunction(
-        'weaver_external_link_check', 
+        'weaver_external_link_check',
         [$this, 'weaver_external_link_check'],
         ['is_safe' => ['html']],
       )];
@@ -44,7 +44,7 @@ class WeaverExternalLinkCheck extends AbstractExtension {
     if (strpos($url, '/') !== 0 && strpos($url, $base_url) !== 0 && strpos($url, '#') !== 0) {
       return TRUE;
     }
-  
+
     return FALSE;
   }
 }

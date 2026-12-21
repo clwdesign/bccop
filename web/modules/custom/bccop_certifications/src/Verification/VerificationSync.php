@@ -119,7 +119,7 @@ class VerificationSync {
   /**
    * The "Active certification year" setting, or the current year.
    */
-  protected function activeYear(): int {
+  public function activeYear(): int {
     return (int) $this->configFactory->get('bccop_certifications.settings')->get('active_year') ?: (int) date('Y');
   }
 
