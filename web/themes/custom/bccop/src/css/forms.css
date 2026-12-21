@@ -92,7 +92,7 @@
   }
 
   form fieldset:not(.crm-container *) > legend {
-    @apply mb-2 text-sm font-medium text-heading;
+    @apply mb-4 text-2xl font-normal text-inherit;
   }
 
   form details:not(.crm-container *) {
@@ -163,4 +163,71 @@
    on the account page's profile tab out of view. */
 .civicrm-user-profile #crm-container {
   @apply min-h-0;
+}
+
+/* FormBuilder layout: at least 1rem between fields, rows and buttons. The
+   #bootstrap-theme prefix is needed to win over CiviCRM's own styles. */
+#bootstrap-theme .af-container.af-layout-inline {
+  @apply gap-4;
+}
+
+/* Repeating groups (phones, emails) each get their own row. */
+#bootstrap-theme .af-layout-inline > [af-repeat] {
+  @apply basis-full;
+}
+
+#bootstrap-theme [af-repeat-item] + [af-repeat-item] {
+  @apply mt-4;
+}
+
+/* Leave room beside the fields for the remove button. */
+#bootstrap-theme .af-layout-inline [af-repeat-item] {
+  @apply w-fit max-w-full pr-16;
+}
+
+#bootstrap-theme :is(.af-repeat-add-btn, .af-repeat-copy-btn) {
+  @apply mt-4 mr-4;
+}
+
+#bootstrap-theme .af-button {
+  @apply mt-4 mb-8;
+}
+
+#bootstrap-theme .crm-search-display .form-inline {
+  @apply mb-4;
+}
+
+/* Organization form (/bccopmember/organization): lined up with the page title,
+   and 3/4 of the page width on desktop. */
+#crm-container:has(afform-organization) {
+  @apply px-0;
+}
+
+#crm-main-content-wrapper:has(afform-organization) {
+  @apply lg:w-3/4;
+}
+
+/* Section headings (legends) look like h2s. */
+#bootstrap-theme legend {
+  @apply mb-4 text-2xl font-normal text-black;
+}
+
+/* Extra space above the Inspection Sites section. */
+#bootstrap-theme afform-organization fieldset:has([af-join="Custom_BCCOP_Inspection_Sites"]) {
+  @apply mt-12;
+}
+
+/* Boxes around the primary contact and each inspection site. */
+#bootstrap-theme afform-organization fieldset[af-fieldset="Individual1"],
+#bootstrap-theme [af-join="Custom_BCCOP_Inspection_Sites"] > [af-repeat-item] {
+  @apply rounded-sm border border-gray-600 p-4;
+}
+
+#bootstrap-theme [af-join="Custom_BCCOP_Inspection_Sites"] > [af-repeat-item] > .af-repeat-remove-btn {
+  @apply top-4 right-4;
+}
+
+/* Keep the heading from leaving a gap across the top border. */
+#bootstrap-theme afform-organization fieldset[af-fieldset="Individual1"] > legend {
+  @apply w-auto px-2;
 }

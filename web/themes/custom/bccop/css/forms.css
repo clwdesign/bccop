@@ -121,12 +121,12 @@
     margin-bottom: calc(var(--spacing, 0.25rem) * 5);
   }
   form fieldset:not(.crm-container *) > legend {
-    margin-bottom: calc(var(--spacing, 0.25rem) * 2);
-    font-size: var(--text-sm, 0.875rem);
-    line-height: var(--tw-leading, var(--text-sm--line-height, calc(1.25 / 0.875)));
-    --tw-font-weight: var(--font-weight-medium, 500);
-    font-weight: var(--font-weight-medium, 500);
-    color: var(--color-heading, var(--color-gray-900));
+    margin-bottom: calc(var(--spacing, 0.25rem) * 4);
+    font-size: var(--text-2xl, 1.5rem);
+    line-height: var(--tw-leading, var(--text-2xl--line-height, calc(2 / 1.5)));
+    --tw-font-weight: var(--font-weight-normal, 400);
+    font-weight: var(--font-weight-normal, 400);
+    color: inherit;
   }
   form details:not(.crm-container *) {
     margin-bottom: calc(var(--spacing, 0.25rem) * 5);
@@ -267,6 +267,65 @@
 }
 .civicrm-user-profile #crm-container {
   min-height: 0px;
+}
+#bootstrap-theme .af-container.af-layout-inline {
+  gap: calc(var(--spacing, 0.25rem) * 4);
+}
+#bootstrap-theme .af-layout-inline > [af-repeat] {
+  flex-basis: 100%;
+}
+#bootstrap-theme [af-repeat-item] + [af-repeat-item] {
+  margin-top: calc(var(--spacing, 0.25rem) * 4);
+}
+#bootstrap-theme .af-layout-inline [af-repeat-item] {
+  width: fit-content;
+  max-width: 100%;
+  padding-right: calc(var(--spacing, 0.25rem) * 16);
+}
+#bootstrap-theme :is(.af-repeat-add-btn, .af-repeat-copy-btn) {
+  margin-top: calc(var(--spacing, 0.25rem) * 4);
+  margin-right: calc(var(--spacing, 0.25rem) * 4);
+}
+#bootstrap-theme .af-button {
+  margin-top: calc(var(--spacing, 0.25rem) * 4);
+  margin-bottom: calc(var(--spacing, 0.25rem) * 8);
+}
+#bootstrap-theme .crm-search-display .form-inline {
+  margin-bottom: calc(var(--spacing, 0.25rem) * 4);
+}
+#crm-container:has(afform-organization) {
+  padding-inline: 0px;
+}
+@media (width >= 64rem) {
+  #crm-main-content-wrapper:has(afform-organization) {
+    width: calc(3 / 4 * 100%);
+  }
+}
+#bootstrap-theme legend {
+  margin-bottom: calc(var(--spacing, 0.25rem) * 4);
+  font-size: var(--text-2xl, 1.5rem);
+  line-height: var(--tw-leading, var(--text-2xl--line-height, calc(2 / 1.5)));
+  --tw-font-weight: var(--font-weight-normal, 400);
+  font-weight: var(--font-weight-normal, 400);
+  color: var(--color-black, #000);
+}
+#bootstrap-theme afform-organization fieldset:has([af-join="Custom_BCCOP_Inspection_Sites"]) {
+  margin-top: calc(var(--spacing, 0.25rem) * 12);
+}
+#bootstrap-theme afform-organization fieldset[af-fieldset="Individual1"], #bootstrap-theme [af-join="Custom_BCCOP_Inspection_Sites"] > [af-repeat-item] {
+  border-radius: var(--radius-sm, 6px);
+  border-style: var(--tw-border-style);
+  border-width: 1px;
+  border-color: var(--color-gray-600, oklch(44.6% 0.03 256.802));
+  padding: calc(var(--spacing, 0.25rem) * 4);
+}
+#bootstrap-theme [af-join="Custom_BCCOP_Inspection_Sites"] > [af-repeat-item] > .af-repeat-remove-btn {
+  top: calc(var(--spacing, 0.25rem) * 4);
+  right: calc(var(--spacing, 0.25rem) * 4);
+}
+#bootstrap-theme afform-organization fieldset[af-fieldset="Individual1"] > legend {
+  width: auto;
+  padding-inline: calc(var(--spacing, 0.25rem) * 2);
 }
 @property --tw-font-weight {
   syntax: "*";
