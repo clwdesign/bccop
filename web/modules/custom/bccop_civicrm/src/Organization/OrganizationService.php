@@ -3,7 +3,11 @@
 namespace Drupal\bccop_civicrm\Organization;
 
 use Drupal\civicrm\Civicrm;
+use Drupal\Core\Cache\CacheBackendInterface;
 use Drupal\Core\Config\ConfigFactoryInterface;
+use Drupal\Core\Database\Connection;
+use Drupal\Core\Entity\FieldableEntityInterface;
+use Drupal\Core\Field\FieldStorageDefinitionInterface;
 use Drupal\Core\Session\AccountProxyInterface;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
 use Drupal\Core\Url;
@@ -16,11 +20,24 @@ class OrganizationService {
 
   use StringTranslationTrait;
 
+  /**
+   * CiviCRM option group holding the industries.
+   */
+  public const INDUSTRIES_OPTION_GROUP = 'BCCOP_Industries';
+
+  /**
+   * Node field whose options come from INDUSTRIES_OPTION_GROUP.
+   */
+  public const INDUSTRIES_FIELD = 'field_bccop_industries';
+
   public function __construct(
     protected AccountProxyInterface $currentUser,
     #[Autowire(service: 'civicrm')]
     protected Civicrm $civicrm,
     protected ConfigFactoryInterface $configFactory,
+    protected Connection $database,
+    #[Autowire(service: 'cache.default')]
+    protected CacheBackendInterface $cache,
   ) {}
 
   /**
@@ -179,6 +196,58 @@ class OrganizationService {
     }
 
     return $organization;
+  }
+
+  /**
+   * Returns CiviCRM's active industry options, value => label, in order.
+   */
+  public function industryOptions(): array {
+    $this->civicrm->initialize();
+    return \Civi\Api4\OptionValue::get(FALSE)
+      ->addSelect('value', 'label')
+      ->addWhere('option_group_id:name', '=', self::INDUSTRIES_OPTION_GROUP)
+      ->addWhere('is_active', '=', TRUE)
+      ->addOrderBy('weight')
+      ->execute()
+      ->column('label', 'value');
+  }
+
+  /**
+   * Allowed values callback for the node Industries field.
+   *
+   * Set as the field storage's allowed_values_function. Drupal calls it
+   * statically, so it fetches this service from the container.
+   */
+  public static function industryAllowedValues(FieldStorageDefinitionInterface $definition, ?FieldableEntityInterface $entity = NULL, bool &$cacheable = TRUE): array {
+    return \Drupal::service(static::class)->industryOptions();
+  }
+
+  /**
+   * Returns messages about saved node industries that CiviCRM no longer has.
+   *
+   * Empty when everything matches. Cached for up to an hour, and cleared when
+   * a node is saved.
+   */
+  public function industrySyncProblems(): array {
+    $cid = 'bccop_civicrm:industry_sync';
+    if ($cached = $this->cache->get($cid)) {
+      return $cached->data;
+    }
+
+    $problems = [];
+    if ($this->database->schema()->tableExists('node__' . self::INDUSTRIES_FIELD)) {
+      $used = $this->database->select('node__' . self::INDUSTRIES_FIELD, 'f')
+        ->fields('f', [self::INDUSTRIES_FIELD . '_value'])
+        ->distinct()
+        ->execute()
+        ->fetchCol();
+      if ($unknown = array_diff($used, array_keys($this->industryOptions()))) {
+        $problems[] = (string) $this->t('Some Webform pages use industries that were removed or renamed in CiviCRM: %values. Add them back in CiviCRM or update those pages.', ['%values' => implode(', ', $unknown)]);
+      }
+    }
+
+    $this->cache->set($cid, $problems, time() + 3600, ['node_list']);
+    return $problems;
   }
 
 }

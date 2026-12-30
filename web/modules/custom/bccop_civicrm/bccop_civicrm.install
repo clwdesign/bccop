@@ -1,0 +1,24 @@
+<?php
+
+/**
+ * @file
+ * Install and update hooks for BCCOP CiviCRM.
+ */
+
+use Drupal\bccop_civicrm\Organization\OrganizationService;
+use Drupal\field\Entity\FieldStorageConfig;
+
+/**
+ * Takes the node Industries field's options from CiviCRM.
+ */
+function bccop_civicrm_update_11001() {
+  $field_storage = FieldStorageConfig::loadByName('node', OrganizationService::INDUSTRIES_FIELD);
+  if (!$field_storage) {
+    return t('No Industries field on nodes; nothing to change.');
+  }
+  $field_storage
+    ->setSetting('allowed_values', [])
+    ->setSetting('allowed_values_function', OrganizationService::class . '::industryAllowedValues')
+    ->save();
+  return t('The Industries field now takes its options from CiviCRM.');
+}

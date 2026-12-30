@@ -4,7 +4,14 @@
 {%
   set certificateButtonsHeading = drupal_config('bccop_civicrm.settings', 'dashboard.certificates_buttons_heading')
 %}
-
+{%
+  set subtitle = drupal_config('bccop_civicrm.settings', 'forms_access.subtitle')
+%}
+{%
+  set intro = drupal_config('bccop_civicrm.settings', 'forms_access.intro')
+%}
+{% set steps = drupal_config('bccop_civicrm.settings', 'forms_access.steps') %}
+{% set statusTypes = drupal_config('bccop_civicrm.settings', 'status_types') %}
 {#
 /**
  * @file
@@ -29,7 +36,7 @@
 <article{{ attributes }}>
 
   <div class="md:grid md:grid-cols-12 md:gap-8">
-    <div id="bccop-dashboard-sidebar" class="mb-6 bg-gray-100 p-4 md:order-last md:col-span-3 md:mb-0">
+    <div id="bccop-dashboard-sidebar" class="mb-6 bg-gray-100 p-4 md:order-last md:col-span-3 md:col-start-10 md:mb-0">
       {% if backDashboardButtonText %}
         <p>
           <a
@@ -48,7 +55,7 @@
       {{ content.field_bccop_certification_files|merge({'#label_display': 'hidden'}) }}
     </div>
 
-    <div class="min-w-0 md:col-span-9">
+    <div class="min-w-0 md:col-span-8">
       <h1>
         {% trans %}
           {{ bccop_certification.certification_year.value }} BCCOP Certification for
@@ -58,6 +65,43 @@
           </span>
         {% endtrans %}
       </h1>
+
+      {% if subtitle is not empty %}
+        <h2>{{ subtitle }}</h2>
+      {% endif %}
+
+      {% if intro is not empty %}
+          {{ {'#type': 'processed_text', '#text': intro.value, '#format': intro.format} }}
+      {% endif %}
+
+      <div id="forms-legend" class="md:grid md:grid-cols-4 gap-4">
+        {% for statusKey in ['open', 'draft', 'submitted', 'disabled'] %}
+          {% set statusType = statusTypes[statusKey] ?? null %}
+          {% if statusType.name is not empty %}
+            <h4
+              class="pr-4"
+              {% if statusType.color %}style="color: {{ statusType.color }}"{% endif %}
+            >
+              {%- if statusType.icon -%}
+                {{ weaver_icon(statusType.icon, {fixed: true}) }} =
+              {% endif -%}
+              {{ statusType.name }}
+            </h4>
+          {% endif %}
+        {% endfor %}
+      </div>
+
+      {% for step in steps %}
+
+        {% if step.heading is not empty %}
+          <h2>{{ step.heading }}</h2>
+        {% endif %}
+
+        {% if step.description is not empty %}
+          {{ {'#type': 'processed_text', '#text': step.description.value, '#format': step.description.format} }}
+        {% endif %}
+
+      {% endfor %}
 
     </div>
   </div>

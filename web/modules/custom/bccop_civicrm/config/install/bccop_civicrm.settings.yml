@@ -1,12 +1,17 @@
 langcode: en
 forms_access:
   subtitle: ''
+  intro:
+    value: ''
+    format: full_html
   certification_status_message:
     value: ''
     format: full_html
   submitted_message:
     value: ''
     format: full_html
+  steps: {}
+status_types: {}
 dashboard:
   back_dashboard_button_text: ''
   certificates_buttons_heading: ''

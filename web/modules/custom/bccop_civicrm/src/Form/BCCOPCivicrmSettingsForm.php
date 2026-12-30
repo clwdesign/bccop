@@ -98,15 +98,31 @@ class BCCOPCivicrmSettingsForm extends ConfigFormBase {
       '#title' => $this->t('Forms access page'),
     ];
 
-    $form['forms_access']['subtitle'] = [
+    // Grouping only: these fields still save to forms_access.* (no #tree), so
+    // existing values keep working.
+    $form['forms_access']['messaging'] = [
+      '#type' => 'details',
+      '#title' => $this->t('Messaging'),
+    ];
+
+    $form['forms_access']['messaging']['subtitle'] = [
       '#type' => 'textfield',
       '#title' => $this->t('Subtitle for the Certification page'),
       '#config_target' => 'bccop_civicrm.settings:forms_access.subtitle',
       '#maxlength' => 128,
     ];
 
+    $forms_access_intro = $this->config('bccop_civicrm.settings')->get('forms_access.intro') ?? [];
+    $form['forms_access']['messaging']['intro'] = [
+      '#type' => 'text_format',
+      '#title' => $this->t('Introduction for the Certification page'),
+      '#format' => 'full_html',
+      '#description' => $this->t('Appears under the Certification page title.'),
+      '#default_value' => $forms_access_intro['value'] ?? '',
+    ];
+
     $certification_status_message = $this->config('bccop_civicrm.settings')->get('forms_access.certification_status_message') ?? [];
-    $form['forms_access']['certification_status_message'] = [
+    $form['forms_access']['messaging']['certification_status_message'] = [
       '#type' => 'text_format',
       '#title' => $this->t('Certification status message'),
       '#format' => 'full_html',
@@ -115,13 +131,91 @@ class BCCOPCivicrmSettingsForm extends ConfigFormBase {
     ];
 
     $submitted_message = $this->config('bccop_civicrm.settings')->get('forms_access.submitted_message') ?? [];
-    $form['forms_access']['submitted_message'] = [
+    $form['forms_access']['messaging']['submitted_message'] = [
       '#type' => 'text_format',
       '#format' => 'full_html',
       '#title' => $this->t('After submission message'),
       '#description' => $this->t('Appears when the Forms Access page is viewed after the package has been submitted.'),
       '#default_value' => $submitted_message['value'] ?? '',
     ];
+
+    $form['forms_access']['steps'] = [
+      '#type' => 'details',
+      '#title' => $this->t('Forms access page steps'),
+      '#collapsible' => TRUE,
+      '#collapsed' => TRUE,
+      '#tree' => TRUE,
+    ];
+
+    for ($i=1; $i<=7; $i++) {
+      $description = $this->config('bccop_civicrm.settings')->get('forms_access.steps.' . $i . '.description') ?? [];
+      $form['forms_access']['steps'][$i] = [
+        'heading' => [
+          '#type' => 'textfield',
+          '#title' => $this->t('Step @step heading', ['@step' => $i]),
+          '#config_target' => 'bccop_civicrm.settings:forms_access.steps.' . $i . '.heading',
+        ],
+        'description' => [
+          '#type' => 'text_format',
+          '#title' => $this->t('Step @step text', ['@step' => $i]),
+          '#format' => $description['format'] ?? 'full_html',
+          '#default_value' => $description['value'] ?? '',
+        ],
+      ];
+    }
+
+    $form['forms_access']['status_types'] = [
+      '#type' => 'details',
+      '#title' => $this->t('Forms status types'),
+      '#collapsible' => TRUE,
+      '#collapsed' => TRUE,
+      '#tree' => TRUE,
+    ];
+
+    $status_types = [
+      'open',
+      'draft',
+      'submitted',
+      'package_sent',
+      'disabled',
+      'unrequired',
+    ];
+    foreach ($status_types as $status_type) {
+      $form['forms_access']['status_types'][$status_type] = [
+        '#type' => 'fieldset',
+        // The key, not the name: names can be changed here.
+        '#title' => $status_type,
+        'name' => [
+          '#type' => 'textfield',
+          '#title' => $this->t('Name'),
+          '#config_target' => 'bccop_civicrm.settings:status_types.' . $status_type . '.name',
+          '#maxlength' => 255,
+        ],
+        'description' => [
+          '#type' => 'textfield',
+          '#title' => $this->t('Description'),
+          '#config_target' => 'bccop_civicrm.settings:status_types.' . $status_type . '.description',
+          '#maxlength' => 255,
+        ],
+        'icon' => [
+          '#type' => 'textfield',
+          '#title' => $this->t('Icon'),
+          '#description' => $this->t('Font Awesome icon name without the "fa-" prefix, e.g. <em>building</em>.'),
+          '#config_target' => 'bccop_civicrm.settings:status_types.' . $status_type . '.icon',
+          '#maxlength' => 255,
+        ],
+        'color' => [
+          '#type' => 'textfield',
+          '#title' => $this->t('Colour'),
+          '#description' => $this->t('Hex colour, e.g. <em>#1d4f91</em>.'),
+          '#config_target' => 'bccop_civicrm.settings:status_types.' . $status_type . '.color',
+          '#size' => 7,
+          '#maxlength' => 7,
+          // Checked in the browser and on the server; empty is allowed.
+          '#pattern' => '#[0-9A-Fa-f]{6}',
+        ],
+      ];
+    }
 
     $form['icons'] = [
       '#type' => 'details',
@@ -177,7 +271,12 @@ class BCCOPCivicrmSettingsForm extends ConfigFormBase {
    */
   public function submitForm(array &$form, FormStateInterface $form_state): void {
     parent::submitForm($form, $form_state);
-    $this->config('bccop_civicrm.settings')
+    $config = $this->config('bccop_civicrm.settings');
+    foreach ($form_state->getValue('steps') as $i => $step) {
+      $config->set('forms_access.steps.' . $i . '.description', $step['description']);
+    }
+    $config
+      ->set('forms_access.intro', $form_state->getValue('intro'))
       ->set('forms_access.certification_status_message', $form_state->getValue('certification_status_message'))
       ->set('forms_access.submitted_message', $form_state->getValue('submitted_message'))
       ->set('dashboard.member_profile_message', $form_state->getValue('member_profile_message'))

@@ -9,12 +9,47 @@ bccop_civicrm.settings:
         subtitle:
           type: label
           label: 'Subtitle for the Certification page'
+        intro:
+          type: text_format
+          label: 'Forms access page introduction'
         certification_status_message:
           type: text_format
           label: 'Certification status message'
         submitted_message:
           type: text_format
           label: 'After submission message'
+        steps:
+          type: sequence
+          label: 'Forms access page steps'
+          sequence:
+            type: mapping
+            label: 'Step'
+            mapping:
+              heading:
+                type: label
+                label: 'Step heading'
+              description:
+                type: text_format
+                label: 'Step text'
+    status_types:
+      type: sequence
+      label: 'Forms status types'
+      sequence:
+        type: mapping
+        label: 'Status type'
+        mapping:
+          name:
+            type: label
+            label: 'Name'
+          description:
+            type: label
+            label: 'Description'
+          icon:
+            type: string
+            label: 'Icon'
+          color:
+            type: string
+            label: 'Colour'
     dashboard:
       type: mapping
       label: 'Dashboard'
