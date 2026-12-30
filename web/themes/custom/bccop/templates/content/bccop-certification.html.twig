@@ -60,7 +60,10 @@
         </p>
       {% endif %}
 
-      <h2>{{ certificateButtonsHeading }}</h2>
+      <h2>
+        {{ certificateButtonsHeading }}
+      </h2>
+
       {{ content.field_bccop_certification_files|merge({'#label_display': 'hidden'}) }}
     </div>
 
