@@ -13,6 +13,7 @@ use Drupal\Core\Url;
 use Drupal\node\NodeInterface;
 use Drupal\webform\WebformSubmissionInterface;
 use Drupal\bccop_certifications\BCCOPCertificationInterface;
+use Drupal\bccop_certifications\Verification\VerificationSync;
 use Drupal\user\EntityOwnerTrait;
 
 /**
@@ -250,6 +251,14 @@ class BCCOPCertification extends EditorialContentEntityBase implements BCCOPCert
       ->range(0, 1)
       ->execute();
     return $ids ? static::load(reset($ids)) : NULL;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public static function loadActiveForOwner(int $uid): ?static {
+    $active_year = \Drupal::service(VerificationSync::class)->activeYear();
+    return static::loadForOwnerYear($uid, $active_year);
   }
 
   /**

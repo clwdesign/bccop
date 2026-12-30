@@ -5,3 +5,4 @@ package: 'Weaver'
 core_version_requirement: ^11.3
 dependencies:
   - webformnavigation:webformnavigation
+  - bccop_certifications:bccop_certifications

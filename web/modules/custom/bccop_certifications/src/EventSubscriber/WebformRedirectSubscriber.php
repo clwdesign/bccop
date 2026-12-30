@@ -3,7 +3,6 @@
 namespace Drupal\bccop_certifications\EventSubscriber;
 
 use Drupal\bccop_certifications\Entity\BCCOPCertification;
-use Drupal\bccop_certifications\Verification\VerificationSync;
 use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\Core\Session\AccountProxyInterface;
 use Drupal\node\NodeInterface;
@@ -24,7 +23,6 @@ class WebformRedirectSubscriber implements EventSubscriberInterface {
   public function __construct(
     protected RouteMatchInterface $routeMatch,
     protected AccountProxyInterface $currentUser,
-    protected VerificationSync $verificationSync,
   ) {}
 
   /**
@@ -50,7 +48,7 @@ class WebformRedirectSubscriber implements EventSubscriberInterface {
       || $node->get('field_bccop_form_section')->isEmpty()) {
       return;
     }
-    $certification = BCCOPCertification::loadForOwnerYear((int) $this->currentUser->id(), $this->verificationSync->activeYear());
+    $certification = BCCOPCertification::loadActiveForOwner((int) $this->currentUser->id());
     if ($url = $certification?->submissionUrl($node)) {
       $event->setResponse(new RedirectResponse($url->toString()));
     }

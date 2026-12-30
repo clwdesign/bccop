@@ -2,6 +2,7 @@
 
 namespace Drupal\bccop_webforms\Hook;
 
+use Drupal\bccop_certifications\Entity\BCCOPCertification;
 use Drupal\bccop_webforms\BCCOPWebformsService;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Form\FormStateInterface;
@@ -9,6 +10,7 @@ use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
+use Drupal\Core\Url;
 use Drupal\webform\WebformSubmissionInterface;
 
 /**
@@ -161,49 +163,28 @@ class FormHooks {
 
   /**
    * Form submit callback: redirects Member webform submissions.
-   *
-   * Placeholder: not implemented yet.
    */
   public static function webformSubmissionSubmit(array &$form, FormStateInterface $form_state): void {
-    // $member = PACSMember::loadFromOwnerId(\Drupal::currentUser()->id());
-    //
-    // if (empty($member)) {
-    //   return;
-    // }
-    //
-    // $active_certification = $member->getActiveCertification();
-    //
-    // $message = t('Your form submission was saved. You can return to edit that form later and it will restore its current values.');
-    // $message = Markup::create($message);
-    // \Drupal::messenger()->addStatus($message);
-    //
-    // if ($active_certification == NULL) {
-    //   $form_state->setRedirect('entity.pacs_member.canonical', ['pacs_member' => $member->id()]);
-    // }
-    // else {
-    //   $form_state->setRedirect('entity.pacs_period.canonical', ['pacs_period' => $active_certification->id()]);
-    // }
+    static::redirectToCertification($form_state);
   }
 
   /**
    * Form submit callback for the "Back" button on Member webforms.
    *
-   * Placeholder: not implemented yet.
+   * The button's earlier handlers (::submitForm, ::save) save the progress.
    */
   public static function backSubmit(array &$form, FormStateInterface $form_state): void {
-    // $member = PACSMember::loadFromOwnerId(\Drupal::currentUser()->id());
-    // $active_certification = $member->getActiveCertification();
-    //
-    // $message = t('Your form submission was saved. You can return to edit that form later and it will restore its current values.');
-    // $message = Markup::create($message);
-    // \Drupal::messenger()->addStatus($message);
-    //
-    // if ($active_certification == NULL) {
-    //   $form_state->setRedirect('entity.pacs_member.canonical', ['pacs_member' => $member->id()]);
-    // }
-    // else {
-    //   $form_state->setRedirect('entity.pacs_period.canonical', ['pacs_period' => $active_certification->id()]);
-    // }
+    static::redirectToCertification($form_state);
+  }
+
+  /**
+   * Shows the "saved" message and redirects to the user's active
+   * certification, or to their profile when they have none.
+   */
+  protected static function redirectToCertification(FormStateInterface $form_state): void {
+    \Drupal::messenger()->addStatus(t('Your form submission was saved. You can return to edit that form later and it will restore its current values.'));
+    $certification = BCCOPCertification::loadActiveForOwner((int) \Drupal::currentUser()->id());
+    $form_state->setRedirectUrl($certification ? $certification->toUrl() : Url::fromRoute('user.page'));
   }
 
 }

@@ -77,6 +77,12 @@ interface BCCOPCertificationInterface extends ContentEntityInterface, EntityOwne
   public static function loadForOwnerYear(int $uid, int $year): ?static;
 
   /**
+   * Loads an owner's certification for the "Active certification year"
+   * setting, or NULL.
+   */
+  public static function loadActiveForOwner(int $uid): ?static;
+
+  /**
    * Returns this certification's submission for a webform, or NULL.
    */
   public function submissionFor(string $webform_id): ?WebformSubmissionInterface;
