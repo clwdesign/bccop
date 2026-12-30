@@ -16,7 +16,7 @@
   {% if forms %}
     <ul>
       {% for form in forms %}
-        <li><a href="{{ form.url }}">{{ form.title }}</a></li>
+        <li>{{ form.link }}</li>
       {% endfor %}
     </ul>
   {% endif %}

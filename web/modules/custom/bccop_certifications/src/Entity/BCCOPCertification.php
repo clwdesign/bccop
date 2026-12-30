@@ -9,6 +9,9 @@ use Drupal\Core\Entity\EditorialContentEntityBase;
 use Drupal\Core\Entity\Attribute\ContentEntityType;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\Entity\EntityTypeInterface;
+use Drupal\Core\Url;
+use Drupal\node\NodeInterface;
+use Drupal\webform\WebformSubmissionInterface;
 use Drupal\bccop_certifications\BCCOPCertificationInterface;
 use Drupal\user\EntityOwnerTrait;
 
@@ -222,12 +225,56 @@ class BCCOPCertification extends EditorialContentEntityBase implements BCCOPCert
       ->execute();
     $sections = [];
     foreach ($storage->loadMultiple($ids) as $node) {
+      $submission_url = $this->submissionUrl($node);
+      $submission = $submission_url ? $this->submissionFor($node->get('webform')->target_id) : NULL;
+      [$status, $url] = $submission === NULL
+        ? ['open', $node->toUrl()]
+        : [$submission->isDraft() ? 'draft' : 'submitted', $submission_url];
       $sections[$node->get('field_bccop_form_section')->value][] = [
-        'url' => $node->toUrl()->toString(),
+        'url' => $url->toString(),
         'title' => $node->label(),
+        'status' => $status,
       ];
     }
     return $sections;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public static function loadForOwnerYear(int $uid, int $year): ?static {
+    $ids = \Drupal::entityTypeManager()->getStorage('bccop_certification')->getQuery()
+      ->accessCheck(FALSE)
+      ->condition('uid', $uid)
+      ->condition('certification_year', $year)
+      ->range(0, 1)
+      ->execute();
+    return $ids ? static::load(reset($ids)) : NULL;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function submissionFor(string $webform_id): ?WebformSubmissionInterface {
+    foreach ($this->get('submissions')->referencedEntities() as $submission) {
+      if ($submission->bundle() === $webform_id) {
+        return $submission;
+      }
+    }
+    return NULL;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function submissionUrl(NodeInterface $node): ?Url {
+    $submission = $node->hasField('webform') && !$node->get('webform')->isEmpty()
+      ? $this->submissionFor($node->get('webform')->target_id)
+      : NULL;
+    return $submission ? Url::fromRoute('entity.node.webform_submission.edit_form', [
+      'node' => $node->id(),
+      'webform_submission' => $submission->id(),
+    ]) : NULL;
   }
 
   /**

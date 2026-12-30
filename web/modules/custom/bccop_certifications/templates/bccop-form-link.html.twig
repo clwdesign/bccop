@@ -1,0 +1,23 @@
+{#
+/**
+ * @file
+ * Default theme implementation for a link to a certification form.
+ *
+ * Available variables:
+ * - form_title: The form (node) title.
+ * - url: Where the link goes; empty when the form can't be opened.
+ * - status: The status_types key (open, draft, submitted, ...).
+ * - text: The status description.
+ * - icon, color: The status icon name and hex colour.
+ */
+#}
+<div class="bccop-form-link bccop-form-link--{{ status|clean_class }}">
+  {% if url %}
+    <a href="{{ url }}">{{ form_title }}</a>
+  {% else %}
+    <span>{{ form_title }}</span>
+  {% endif %}
+  {% if text %}
+    <span class="bccop-form-link__text">{{ text }}</span>
+  {% endif %}
+</div>

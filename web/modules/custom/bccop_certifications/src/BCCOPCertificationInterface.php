@@ -5,6 +5,9 @@ namespace Drupal\bccop_certifications;
 use Drupal\Core\Entity\ContentEntityInterface;
 use Drupal\user\EntityOwnerInterface;
 use Drupal\Core\Entity\EntityChangedInterface;
+use Drupal\Core\Url;
+use Drupal\node\NodeInterface;
+use Drupal\webform\WebformSubmissionInterface;
 
 /**
  * Provides an interface defining a BCCOPCertification entity.
@@ -58,9 +61,32 @@ interface BCCOPCertificationInterface extends ContentEntityInterface, EntityOwne
   /**
    * Returns the published Webform pages for each form section.
    *
+   * Each form's status comes from this certification's submission for it:
+   * open (none; url is the blank form), draft or submitted (url is the
+   * submission's edit page).
+   *
    * @return array
-   *   field_bccop_form_section key => list of url and title, sorted by title.
+   *   field_bccop_form_section key => list of url, title and status (a
+   *   status_types key), sorted by title.
    */
   public function formsBySection(): array;
+
+  /**
+   * Loads the certification for an owner and year, or NULL.
+   */
+  public static function loadForOwnerYear(int $uid, int $year): ?static;
+
+  /**
+   * Returns this certification's submission for a webform, or NULL.
+   */
+  public function submissionFor(string $webform_id): ?WebformSubmissionInterface;
+
+  /**
+   * Returns the front-end edit URL of this certification's submission for a
+   * webform node, or NULL when there is none.
+   *
+   * The submission's own toUrl() gives the admin path instead.
+   */
+  public function submissionUrl(NodeInterface $node): ?Url;
 
 }

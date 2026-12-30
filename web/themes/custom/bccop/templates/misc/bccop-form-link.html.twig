@@ -1,0 +1,32 @@
+{#
+  Link to one certification form, with its status icon and colour.
+  Overrides bccop_certifications' bccop-form-link.html.twig.
+#}
+{% set tooltipId = 'bccop-form-link-tooltip'|clean_unique_id %}
+<div class="bccop-form-link">
+  <h4 class="mb-2">
+    {% if status == 'disabled' or url is empty %}
+      <span class="flex items-center gap-2" style="color: {{ color }}">
+        {% if icon %}{{ weaver_icon(icon, {fixed: true}) }}{% endif %}
+        <span>{{ form_title }}</span>
+      </span>
+    {% else %}
+      <a
+        href="{{ url }}"
+        class="flex items-center gap-2"
+        style="color: {{ color }}"
+        data-tooltip-target="{{ tooltipId }}"
+        aria-describedby="{{ tooltipId }}"
+      >
+        {% if icon %}{{ weaver_icon(icon, {fixed: true}) }}{% endif %}
+        <span>{{ form_title }}</span>
+      </a>
+      {% if text %}
+        <div id="{{ tooltipId }}" role="tooltip" class="tooltip invisible absolute z-10 inline-block max-w-xs rounded-base bg-dark px-3 py-2 text-sm font-medium text-white opacity-0 shadow-xs">
+          {{ text }}
+          <div class="tooltip-arrow" data-popper-arrow></div>
+        </div>
+      {% endif %}
+    {% endif %}
+  </h4>
+</div>
