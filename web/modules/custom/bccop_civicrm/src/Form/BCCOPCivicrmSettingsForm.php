@@ -147,13 +147,15 @@ class BCCOPCivicrmSettingsForm extends ConfigFormBase {
       '#tree' => TRUE,
     ];
 
-    for ($i=1; $i<=7; $i++) {
-      $description = $this->config('bccop_civicrm.settings')->get('forms_access.steps.' . $i . '.description') ?? [];
-      $form['forms_access']['steps'][$i] = [
+    $step_keys = ['initial', 'common', 'industry', 'general', 'final', 'payment', 'submit'];
+    foreach ($step_keys as $index => $key) {
+      $i = $index + 1;
+      $description = $this->config('bccop_civicrm.settings')->get('forms_access.steps.' . $key . '.description') ?? [];
+      $form['forms_access']['steps'][$key] = [
         'heading' => [
           '#type' => 'textfield',
           '#title' => $this->t('Step @step heading', ['@step' => $i]),
-          '#config_target' => 'bccop_civicrm.settings:forms_access.steps.' . $i . '.heading',
+          '#config_target' => 'bccop_civicrm.settings:forms_access.steps.' . $key . '.heading',
         ],
         'description' => [
           '#type' => 'text_format',

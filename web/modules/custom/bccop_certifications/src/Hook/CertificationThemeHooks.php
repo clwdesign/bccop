@@ -45,12 +45,15 @@ class CertificationThemeHooks {
   /**
    * Implements hook_preprocess_HOOK() for bccop-certification.html.twig.
    *
-   * Adds the same status values as user.html.twig, for this certification.
+   * Adds the same status values as user.html.twig, for this certification,
+   * and formsBySection (see BCCOPCertification::formsBySection()).
    */
   #[Hook('preprocess_bccop_certification')]
   public function preprocessStatus(array &$variables): void {
     $variables += $variables['bccop_certification']->statusFlags($this->verificationSync->activeYear());
+    $variables['formsBySection'] = $variables['bccop_certification']->formsBySection();
     $variables['#cache']['tags'][] = 'config:bccop_certifications.settings';
+    $variables['#cache']['tags'][] = 'node_list';
   }
 
 }

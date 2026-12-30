@@ -55,4 +55,12 @@ interface BCCOPCertificationInterface extends ContentEntityInterface, EntityOwne
    */
   public function statusFlags(int $active_year): array;
 
+  /**
+   * Returns the published Webform pages for each form section.
+   *
+   * @return array
+   *   field_bccop_form_section key => list of url and title, sorted by title.
+   */
+  public function formsBySection(): array;
+
 }

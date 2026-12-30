@@ -210,6 +210,28 @@ class BCCOPCertification extends EditorialContentEntityBase implements BCCOPCert
 
   /**
    * {@inheritdoc}
+   */
+  public function formsBySection(): array {
+    $storage = $this->entityTypeManager()->getStorage('node');
+    $ids = $storage->getQuery()
+      ->accessCheck(TRUE)
+      ->condition('type', 'webform')
+      ->condition('status', 1)
+      ->exists('field_bccop_form_section')
+      ->sort('title')
+      ->execute();
+    $sections = [];
+    foreach ($storage->loadMultiple($ids) as $node) {
+      $sections[$node->get('field_bccop_form_section')->value][] = [
+        'url' => $node->toUrl()->toString(),
+        'title' => $node->label(),
+      ];
+    }
+    return $sections;
+  }
+
+  /**
+   * {@inheritdoc}
    *
    * Uses the UUID in URLs instead of the ID.
    */

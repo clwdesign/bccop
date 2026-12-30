@@ -1,3 +1,8 @@
+{#
+  One step on the certification page. Included from bccop-certification.html.twig
+  with step and key; also uses that template's formsBySection and
+  organizationLink.
+#}
 <div class="mb-4 border-b border-b-black">
   {% if step.heading is not empty %}
     <h2>{{ step.heading }}</h2>
@@ -7,7 +12,16 @@
     {{ {'#type': 'processed_text', '#text': step.description.value, '#format': step.description.format} }}
   {% endif %}
 
-  {% if key == 3 %}
+  {% set forms = formsBySection[key] ?? [] %}
+  {% if forms %}
+    <ul>
+      {% for form in forms %}
+        <li><a href="{{ form.url }}">{{ form.title }}</a></li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+
+  {% if key == 'industry' %}
     <p>
     {% include '@bccop/misc/button-organization-edit.html.twig' with { organizationLink: organizationLink } %}
     </p>
