@@ -2,6 +2,7 @@
 
 namespace Drupal\bccop_certifications\Hook;
 
+use Drupal\bccop_certifications\Verification\VerificationSync;
 use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\Core\Render\Element;
 
@@ -9,6 +10,10 @@ use Drupal\Core\Render\Element;
  * Theme hooks for BCCOP Certifications.
  */
 class CertificationThemeHooks {
+
+  public function __construct(
+    protected VerificationSync $verificationSync,
+  ) {}
 
   /**
    * Implements hook_theme().
@@ -35,6 +40,17 @@ class CertificationThemeHooks {
     foreach (Element::children($variables['elements']) as $key) {
       $variables['content'][$key] = $variables['elements'][$key];
     }
+  }
+
+  /**
+   * Implements hook_preprocess_HOOK() for bccop-certification.html.twig.
+   *
+   * Adds the same status values as user.html.twig, for this certification.
+   */
+  #[Hook('preprocess_bccop_certification')]
+  public function preprocessStatus(array &$variables): void {
+    $variables += $variables['bccop_certification']->statusFlags($this->verificationSync->activeYear());
+    $variables['#cache']['tags'][] = 'config:bccop_certifications.settings';
   }
 
 }

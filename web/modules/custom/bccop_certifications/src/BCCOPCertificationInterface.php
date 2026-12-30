@@ -20,4 +20,39 @@ interface BCCOPCertificationInterface extends ContentEntityInterface, EntityOwne
    */
   public function findOwnerYearDuplicate(): ?int;
 
+  /**
+   * Whether members have forms access on this certification.
+   */
+  public function hasFormsAccess(): bool;
+
+  /**
+   * Whether the member still has to verify their profile.
+   */
+  public function needsMemberVerification(): bool;
+
+  /**
+   * Whether the member can work on their forms: verified, not yet submitted.
+   */
+  public function isReadyForForms(): bool;
+
+  /**
+   * Whether this certification is unavailable to members right now.
+   *
+   * @param int $active_year
+   *   The "Active certification year" setting.
+   */
+  public function isUnavailable(int $active_year): bool;
+
+  /**
+   * Returns the status values the theme uses (Twig names).
+   *
+   * @param int $active_year
+   *   The "Active certification year" setting.
+   *
+   * @return bool[]
+   *   formsAccess, certificationUnavailable (takes priority),
+   *   profileVerificationNeeded and certificationAccess.
+   */
+  public function statusFlags(int $active_year): array;
+
 }

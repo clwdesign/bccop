@@ -1,0 +1,15 @@
+<div class="mb-4 border-b border-b-black">
+  {% if step.heading is not empty %}
+    <h2>{{ step.heading }}</h2>
+  {% endif %}
+
+  {% if step.description is not empty %}
+    {{ {'#type': 'processed_text', '#text': step.description.value, '#format': step.description.format} }}
+  {% endif %}
+
+  {% if key == 3 %}
+    <p>
+    {% include '@bccop/misc/button-organization-edit.html.twig' with { organizationLink: organizationLink } %}
+    </p>
+  {% endif %}
+</div>

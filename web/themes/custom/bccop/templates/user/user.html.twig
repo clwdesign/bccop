@@ -136,16 +136,7 @@
 
       {% if organizationLink and not profileVerificationNeeded %}
         <p>
-          <a
-            href="{{ organizationLink.url }}"
-            class="btn"
-            title="{{ 'Edit your member information such as address, contact information and industries.'|t }}"
-          >
-            {%- if organizationLink.icon -%}
-              {{ weaver_icon(organizationLink.icon, {padding: 'mr-2', fixed: true}) }}
-            {%- endif -%}
-            {{- organizationLink.text -}}
-          </a>
+          {% include '@bccop/misc/button-organization-edit.html.twig' with { organizationLink: organizationLink } %}
         </p>
       {% endif %}
 

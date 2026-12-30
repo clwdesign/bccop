@@ -68,22 +68,12 @@ class UserHooks {
 
     $is_own_profile = (int) $variables['user']->id() === (int) $this->currentUser->id();
     $active_year = $this->verificationSync->activeYear();
-    $forms_access = FALSE;
-    $verification_needed = FALSE;
-    $ready_for_forms = FALSE;
     $active_certification = NULL;
     $files = [];
     foreach ($storage->loadMultiple($ids) as $certification) {
       if ($is_own_profile
         && (int) $certification->get('certification_year')->value === $active_year) {
         $active_certification = $certification;
-      }
-      if ($certification === $active_certification && $certification->get('forms_access')->value) {
-        $forms_access = TRUE;
-        $verification_needed = !$certification->get('member_verified')->value;
-        $ready_for_forms = !$verification_needed
-          && !$certification->get('manual_submission')->value
-          && !$certification->get('package_sent')->value;
       }
       $access = $certification->access('view', NULL, TRUE);
       $cacheability->addCacheableDependency($access)->addCacheableDependency($certification);
@@ -108,16 +98,16 @@ class UserHooks {
       }
     }
 
-    $unavailable = $is_own_profile && (!$forms_access || $active_year !== (int) date('Y'));
     // The current year matters here, so don't cache past New Year.
     $cacheability->mergeCacheMaxAge(strtotime('first day of january next year midnight') - time());
 
     $variables['activeCertification'] = $active_certification;
     $variables['certificateFiles'] = $files;
-    $variables['formsAccess'] = $forms_access;
-    $variables['certificationUnavailable'] = $unavailable;
-    $variables['profileVerificationNeeded'] = $verification_needed && !$unavailable;
-    $variables['certificationAccess'] = $ready_for_forms && !$unavailable;
+    $variables += match (TRUE) {
+      !$is_own_profile => ['formsAccess' => FALSE, 'certificationUnavailable' => FALSE, 'profileVerificationNeeded' => FALSE, 'certificationAccess' => FALSE],
+      $active_certification === NULL => ['formsAccess' => FALSE, 'certificationUnavailable' => TRUE, 'profileVerificationNeeded' => FALSE, 'certificationAccess' => FALSE],
+      default => $active_certification->statusFlags($active_year),
+    };
     // Merge, so cache data added by other preprocess hooks is kept.
     CacheableMetadata::createFromRenderArray($variables)->merge($cacheability)->applyTo($variables);
   }

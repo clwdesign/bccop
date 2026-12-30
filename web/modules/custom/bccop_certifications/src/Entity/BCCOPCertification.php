@@ -164,6 +164,52 @@ class BCCOPCertification extends EditorialContentEntityBase implements BCCOPCert
 
   /**
    * {@inheritdoc}
+   */
+  public function hasFormsAccess(): bool {
+    return (bool) $this->get('forms_access')->value;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function needsMemberVerification(): bool {
+    return $this->hasFormsAccess() && !$this->get('member_verified')->value;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function isReadyForForms(): bool {
+    return $this->hasFormsAccess()
+      && $this->get('member_verified')->value
+      && !$this->get('manual_submission')->value
+      && !$this->get('package_sent')->value;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function isUnavailable(int $active_year): bool {
+    return !$this->hasFormsAccess()
+      || (int) $this->get('certification_year')->value !== $active_year
+      || $active_year !== (int) date('Y');
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function statusFlags(int $active_year): array {
+    $unavailable = $this->isUnavailable($active_year);
+    return [
+      'formsAccess' => $this->hasFormsAccess(),
+      'certificationUnavailable' => $unavailable,
+      'profileVerificationNeeded' => $this->needsMemberVerification() && !$unavailable,
+      'certificationAccess' => $this->isReadyForForms() && !$unavailable,
+    ];
+  }
+
+  /**
+   * {@inheritdoc}
    *
    * Uses the UUID in URLs instead of the ID.
    */

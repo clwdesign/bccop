@@ -31,6 +31,15 @@
  *   province, postalCode, country), fields (custom fields by CiviCRM name),
  *   inspectionSites and contacts. NULL if the organization can't be found.
  *   Added by bccop_civicrm (CertificationHooks).
+ * - formsAccess: TRUE when this certification has forms access.
+ * - certificationUnavailable: TRUE when it has no forms access, isn't for the
+ *   active year, or the active year isn't the current year.
+ * - profileVerificationNeeded: TRUE when it has forms access but isn't
+ *   member-verified (and isn't unavailable).
+ * - certificationAccess: TRUE when it is available, member-verified and not
+ *   yet submitted (manual_submission and package_sent both off).
+ *   These four come from the certification being viewed, whoever views it.
+ *   Added by bccop_certifications (CertificationThemeHooks).
  */
 #}
 <article{{ attributes }}>
@@ -74,35 +83,32 @@
           {{ {'#type': 'processed_text', '#text': intro.value, '#format': intro.format} }}
       {% endif %}
 
-      <div id="forms-legend" class="md:grid md:grid-cols-4 gap-4">
-        {% for statusKey in ['open', 'draft', 'submitted', 'disabled'] %}
-          {% set statusType = statusTypes[statusKey] ?? null %}
-          {% if statusType.name is not empty %}
-            <h4
-              class="pr-4"
-              {% if statusType.color %}style="color: {{ statusType.color }}"{% endif %}
-            >
-              {%- if statusType.icon -%}
-                {{ weaver_icon(statusType.icon, {fixed: true}) }} =
-              {% endif -%}
-              {{ statusType.name }}
-            </h4>
-          {% endif %}
+      {% if certificationAccess %}
+
+        <div id="forms-legend" class="md:grid md:grid-cols-4 gap-4">
+          {% for statusKey in ['open', 'draft', 'submitted', 'disabled'] %}
+            {% set statusType = statusTypes[statusKey] ?? null %}
+            {% if statusType.name is not empty %}
+              <h4
+                class="pr-4"
+                {% if statusType.color %}style="color: {{ statusType.color }}"{% endif %}
+              >
+                {%- if statusType.icon -%}
+                  {{ weaver_icon(statusType.icon, {fixed: true}) }} =
+                {% endif -%}
+                {{ statusType.name }}
+              </h4>
+            {% endif %}
+          {% endfor %}
+        </div>
+
+        {% for key, step in steps %}
+
+          {% include '@bccop/misc/certification-form-step.html.twig' with { 'step': step, 'key': key } %}
+
         {% endfor %}
-      </div>
 
-      {% for step in steps %}
-
-        {% if step.heading is not empty %}
-          <h2>{{ step.heading }}</h2>
-        {% endif %}
-
-        {% if step.description is not empty %}
-          {{ {'#type': 'processed_text', '#text': step.description.value, '#format': step.description.format} }}
-        {% endif %}
-
-      {% endfor %}
-
+      {% endif %}
     </div>
   </div>
 </article>
