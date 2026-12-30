@@ -9,6 +9,8 @@ use Drupal\Core\Link;
 use Drupal\Core\Render\Markup;
 use Drupal\Core\Url;
 use Drupal\user\Entity\User;
+use Drupal\weaver_custom\Twig\WeaverIcon;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Form controller for the bccop_certification entity edit forms.
@@ -16,6 +18,20 @@ use Drupal\user\Entity\User;
  * @ingroup bccop_certification
  */
 class BCCOPCertificationForm extends ContentEntityForm {
+
+  /**
+   * Renders Font Awesome icons (weaver_custom).
+   */
+  protected WeaverIcon $weaverIcon;
+
+  /**
+   * {@inheritdoc}
+   */
+  public static function create(ContainerInterface $container) {
+    $instance = parent::create($container);
+    $instance->weaverIcon = $container->get('weaver_custom.twig.WeaverIcon');
+    return $instance;
+  }
 
   /**
    * {@inheritdoc}
@@ -42,7 +58,7 @@ class BCCOPCertificationForm extends ContentEntityForm {
         ],
       ];
       $certification_url->setOptions($certification_url_options);
-      $certification_text = '<i class="fa-solid fa-file mr-2"></i>' . t('Back to certification');
+      $certification_text = $this->weaverIcon->weaver_icon('file', ['type' => 'solid', 'class' => 'bccop-button-icon-start']) . $this->t('Back to certification');
       $certification_markup = Markup::create($certification_text);
       $certification_link = Link::fromTextAndUrl($certification_markup, $certification_url);
       $form['order_link'] = [

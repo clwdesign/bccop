@@ -83,40 +83,45 @@ class FormHooks {
 
       switch ($key) {
         case 'draft':
-          $form['actions'][$key]['#value'] = '<i class="fa-regular fa-save mr-1"></i>' . $this->t('Save progress');
+          $form['actions'][$key]['#value'] = $this->t('Save progress');
           $form['actions'][$key]['#attributes']['class'][] = 'btn-outline-blue bccop-loading-trigger';
           $form['actions'][$key]['#attributes']['data-bccop-loading'] = $this->t('SAVING DRAFT...');
+          $this->bccopWebforms->attachIcon($form['actions'][$key], 'save');
           $this->bccopWebforms->attachTooltip($form['actions'][$key], $key, $this->t('Click on this button to save everything you have already entered into the form. The forms also save whenever you change pages.'));
           break;
 
         case 'preview_next':
           $form['actions'][$key]['#attributes']['class'][] = 'btn-lg';
           $form['actions'][$key]['#attributes']['class'][] = 'link-color-white';
+          $this->bccopWebforms->attachIcon($form['actions'][$key], 'arrow-right', 'end', ['type' => 'solid']);
           $this->bccopWebforms->attachTooltip($form['actions'][$key], $key, $this->t('Click on this button to review and then submit this form. Your form will not be marked as completed until you have finished this step.'));
-          $form['actions'][$key]['#value'] = $this->t('Verify and then Submit') . ' <i class="fa-solid fa-arrow-right"></i>';
+          $form['actions'][$key]['#value'] = $this->t('Verify and then Submit');
           break;
 
         case 'submit':
           $form['actions'][$key]['#attributes']['class'][] = 'btn-lg';
           $form['actions'][$key]['#attributes']['class'][] = 'link-color-white bccop-loading-trigger';
           $form['actions'][$key]['#attributes']['data-bccop-loading'] = $this->t('SUBMITTING FORM...');
+          $this->bccopWebforms->attachIcon($form['actions'][$key], 'check-double', 'end', ['type' => 'solid']);
           $this->bccopWebforms->attachTooltip($form['actions'][$key], $key, $this->t('Click on this button to complete this form. It will be considered finished for the purposes of submitting your forms package.'));
-          $form['actions'][$key]['#value'] = $this->t('Submit Completed Form') . ' <i class="fa-solid fa-check-double"></i>';
+          $form['actions'][$key]['#value'] = $this->t('Submit Completed Form');
           break;
 
         case 'wizard_next':
           $form['actions'][$key]['#attributes']['class'][] = 'link-color-white';
           $form['actions'][$key]['#attributes']['class'][] = 'btn-lg';
+          $this->bccopWebforms->attachIcon($form['actions'][$key], 'arrow-right', 'end', ['type' => 'solid']);
           $this->bccopWebforms->attachTooltip($form['actions'][$key], $key, $this->t('Click on this button to move to the next page. Your form progress will also be saved.'));
-          $form['actions'][$key]['#value'] = $this->t('NEXT') . '<i class="fa-solid fa-arrow-right pl-2"></i>';
+          $form['actions'][$key]['#value'] = $this->t('NEXT');
           break;
 
         case 'preview_prev':
         case 'wizard_prev':
           $form['actions'][$key]['#attributes']['class'][] = 'link-color-white';
           $form['actions'][$key]['#attributes']['class'][] = 'btn-lg';
+          $this->bccopWebforms->attachIcon($form['actions'][$key], 'arrow-left', 'start', ['type' => 'solid']);
           $this->bccopWebforms->attachTooltip($form['actions'][$key], $key, $this->t('Click on this button to move to the previous page. Your form progress will also be saved.'));
-          $form['actions'][$key]['#value'] = '<i class="fa-solid fa-arrow-left pr-2"></i>' . $this->t('PREV');
+          $form['actions'][$key]['#value'] = $this->t('PREV');
           break;
       }
     }
@@ -129,7 +134,7 @@ class FormHooks {
 
     $form['actions']['bccop_back'] = [
       '#type' => 'submit',
-      '#value' => '<i class="fa-solid fa-arrow-left"></i> ' . $this->t('Go Back to Forms Access Page'),
+      '#value' => $this->t('Go Back to Forms Access Page'),
       '#weight' => -500,
       '#attributes' => [
         'class' => ['btn', 'btn-outline-blue'],
@@ -143,6 +148,7 @@ class FormHooks {
         [static::class, 'backSubmit'],
       ],
     ];
+    $this->bccopWebforms->attachIcon($form['actions']['bccop_back'], 'arrow-left', 'start', ['type' => 'solid']);
     $this->bccopWebforms->attachTooltip($form['actions']['bccop_back'], 'bccop_back', $this->t('Click on this button to return to your Forms Access page. Your form progress will be saved and you can return later to complete it.'));
 
     if (isset($form['actions']['submit'])) {

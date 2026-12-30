@@ -56,6 +56,12 @@
   .bccop-alert {
     @apply border border-red-300 p-4;
   }
+
+  /* weaver_icon() icon before the text in links built in PHP, e.g.
+     "Back to certification" (bccop_certifications). */
+  .bccop-button-icon-start {
+    @apply mr-2;
+  }
 }
 
 /* weaver_custom external link filter: keeps the last word and icon together. */

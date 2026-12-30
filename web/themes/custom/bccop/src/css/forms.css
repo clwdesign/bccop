@@ -132,6 +132,39 @@
   .button--danger {
     @apply border-danger bg-danger hover:border-danger-strong hover:bg-danger-strong;
   }
+
+  /* Icon on a submit <input> (bccop_webforms BCCOPWebformsService::attachIcon()).
+     Inputs can't hold HTML, so the icon (a weaver_icon() Font Awesome icon)
+     sits in a wrapper span, over the input's padding. Clicks pass through to
+     the input. */
+  .bccop-input-icon {
+    @apply relative inline-flex;
+  }
+
+  .bccop-input-icon__icon {
+    @apply pointer-events-none absolute top-1/2 -translate-y-1/2 text-white;
+  }
+
+  .bccop-input-icon--start .bccop-input-icon__icon {
+    @apply left-4;
+  }
+
+  .bccop-input-icon--end .bccop-input-icon__icon {
+    @apply right-4;
+  }
+
+  .bccop-input-icon--start > .button {
+    @apply pl-10;
+  }
+
+  .bccop-input-icon--end > .button {
+    @apply pr-10;
+  }
+
+  /* Outlined buttons have brand-coloured text. */
+  .bccop-input-icon:has(> .button:is(.btn-outline-blue, .webform-button--draft, .webform-button--previous, .webform-button--reset)) .bccop-input-icon__icon {
+    @apply text-fg-brand;
+  }
 }
 
 /* CiviCRM (RiverLea) forms: match the styles above through its variables. */
