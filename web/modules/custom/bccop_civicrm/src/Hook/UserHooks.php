@@ -2,7 +2,7 @@
 
 namespace Drupal\bccop_civicrm\Hook;
 
-use Drupal\bccop_civicrm\Organization\OrganizationLinkBuilder;
+use Drupal\bccop_civicrm\Organization\OrganizationService;
 use Drupal\Core\Hook\Attribute\Hook;
 
 /**
@@ -11,7 +11,7 @@ use Drupal\Core\Hook\Attribute\Hook;
 class UserHooks {
 
   public function __construct(
-    protected OrganizationLinkBuilder $organizationLinkBuilder,
+    protected OrganizationService $organizationService,
   ) {}
 
   /**
@@ -25,7 +25,7 @@ class UserHooks {
     if (($variables['elements']['#view_mode'] ?? '') !== 'full') {
       return;
     }
-    $variables['organizationLink'] = $this->organizationLinkBuilder->build((int) $variables['user']->id());
+    $variables['organizationLink'] = $this->organizationService->buildLink((int) $variables['user']->id());
 
     // Differs per viewer (own profile, permissions); rebuilt when the
     // settings form is saved.

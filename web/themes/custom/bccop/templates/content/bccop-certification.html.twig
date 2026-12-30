@@ -1,6 +1,9 @@
 {%
   set backDashboardButtonText = drupal_config('bccop_civicrm.settings', 'dashboard.back_dashboard_button_text')
 %}
+{%
+  set certificateButtonsHeading = drupal_config('bccop_civicrm.settings', 'dashboard.certificates_buttons_heading')
+%}
 
 {#
 /**
@@ -14,6 +17,13 @@
  * - organizationLink: On your own certification: url, text and icon (Font
  *   Awesome name, may be empty) of your organization link. Added by
  *   bccop_civicrm (CertificationHooks); NULL otherwise.
+ * - bccop_certification: The BCCOP Certification, e.g.
+ *   bccop_certification.certification_year.value.
+ * - organization: CiviCRM details of the certification's organization: id,
+ *   name, email, phone, websites, address (street, supplemental, city,
+ *   province, postalCode, country), fields (custom fields by CiviCRM name),
+ *   inspectionSites and contacts. NULL if the organization can't be found.
+ *   Added by bccop_civicrm (CertificationHooks).
  */
 #}
 <article{{ attributes }}>
@@ -33,10 +43,22 @@
           </a>
         </p>
       {% endif %}
+
+      <h2>{{ certificateButtonsHeading }}</h2>
+      {{ content.field_bccop_certification_files|merge({'#label_display': 'hidden'}) }}
     </div>
 
     <div class="min-w-0 md:col-span-9">
-      {{ content }}
+      <h1>
+        {% trans %}
+          {{ bccop_certification.certification_year.value }} BCCOP Certification for
+          <br/>
+          <span class="font-bold">
+            {{ organization.name }}
+          </span>
+        {% endtrans %}
+      </h1>
+
     </div>
   </div>
 </article>
